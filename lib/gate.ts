@@ -8,9 +8,15 @@
  * API call) gets an empty 401. A server action is refused on every path,
  * the sign-in page's included, because Next.js runs an action by its id
  * whatever path it is posted to.
+ *
+ * One exception (UB-31): Phoebe's read-only key (lib/readKey.ts) opens
+ * exactly one thing, a GET of /api/phoebe/summary. Not a HEAD, not a POST,
+ * not a server action, not any other path. Without the key, that path gets
+ * an empty 401 (never the sign-in redirect), since its caller is an app.
  */
 
 import { isSignedIn } from './session.ts';
+import { hasReadKey, PHOEBE_SUMMARY_PATH } from './readKey.ts';
 
 type Env = Record<string, string | undefined>;
 
@@ -24,6 +30,10 @@ export function gate(request: Request, env: Env = process.env, now: number = Dat
   const isPageVisit = method === 'GET' || method === 'HEAD';
   const isServerAction = request.headers.has('next-action');
 
+  if (pathname === PHOEBE_SUMMARY_PATH && method === 'GET' && !isServerAction && hasReadKey(request, env)) {
+    return undefined;
+  }
+
   if (isSignedIn(request, env, now)) {
     // Already in: the sign-in page has nothing to offer.
     if (pathname === SIGN_IN_PATH && isPageVisit && !isServerAction) return redirect(new URL('/', request.url));
@@ -34,7 +44,7 @@ export function gate(request: Request, env: Env = process.env, now: number = Dat
     if (pathname === SIGN_IN_PATH && isPageVisit) return undefined;
     if (pathname === SIGN_IN_ACTION && method === 'POST') return undefined;
   }
-  if (isPageVisit && !isServerAction) return redirect(new URL(SIGN_IN_PATH, request.url));
+  if (isPageVisit && !isServerAction && pathname !== PHOEBE_SUMMARY_PATH) return redirect(new URL(SIGN_IN_PATH, request.url));
   return new Response(null, { status: 401, headers: { 'Cache-Control': 'no-store' } });
 }
 
