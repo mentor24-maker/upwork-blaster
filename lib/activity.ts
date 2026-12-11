@@ -59,7 +59,7 @@ export const DEFAULT_LIMIT = 500;
 type Env = Record<string, string | undefined>;
 
 // The app's own secrets, by the names Doppler gives them.
-const SECRET_NAMES = ['APP_PASSWORD', 'APP_SESSION_SECRET', 'ANTHROPIC_API_KEY'] as const;
+const SECRET_NAMES = ['APP_PASSWORD', 'APP_SESSION_SECRET', 'ANTHROPIC_API_KEY', 'UPWORK_BLASTER_READ_KEY'] as const;
 // Shapes a secret takes even when it is not one of ours: a Claude key, and a
 // session cookie value ("<issued-at ms>.<signature>", lib/session.ts).
 const SECRET_SHAPES = [/sk-ant-[A-Za-z0-9_-]+/g, /\b\d{10,16}\.[A-Za-z0-9_-]{40,}/g];
