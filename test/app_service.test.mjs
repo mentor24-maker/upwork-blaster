@@ -44,3 +44,31 @@ test('verify runs the type check before the tests', () => {
   assert.match(pkg.scripts.verify, /^npm run typecheck && node --test$/);
   assert.match(pkg.scripts.typecheck, /tsc --noEmit/);
 });
+
+// The home page sends a visitor who is not signed in on to /sign-in (UB-32:
+// the check missed that, and said NO about an app that was running fine).
+test('--status follows the sign-in redirect before it says whether the app answers', async () => {
+  const { createServer } = await import('node:http');
+  const { execFile } = await import('node:child_process');
+  const server = createServer((req, res) => {
+    if (req.url === '/sign-in') {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end('<html><body><h1>Upwork Blaster</h1></body></html>');
+    } else {
+      res.writeHead(307, { location: '/sign-in' });
+      res.end();
+    }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/`;
+    const out = await new Promise((resolve, reject) =>
+      execFile('bash', [join(repo, 'scripts/install_app_service.sh'), '--status'],
+        { encoding: 'utf8', env: { ...process.env, APP_CHECK_URL: url } },
+        (err, stdout) => (err ? reject(err) : resolve(stdout))),
+    );
+    assert.match(out, /^answers: {2}yes/m);
+  } finally {
+    server.close();
+  }
+});

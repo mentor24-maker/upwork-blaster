@@ -27,7 +27,8 @@ SLUG="$(config_value projectSlug)"
 LABEL="$PREFIX.app"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG="$LOG_DIR/$SLUG-app.log"
-URL="http://127.0.0.1:$PORT/"
+# APP_CHECK_URL is only for the tests, which point the check at a stand-in server.
+URL="${APP_CHECK_URL:-http://127.0.0.1:$PORT/}"
 
 # shellcheck source=lib/launchd_reload.sh
 source "$REPO/scripts/lib/launchd_reload.sh"
@@ -41,8 +42,10 @@ render_plist() {
       "$REPO/scripts/app_service.plist.template"
 }
 
+# The home page sends a visitor who is not signed in on to /sign-in, which
+# carries the same heading, so the check follows that redirect (-L).
 answers() {
-  curl -s --max-time 5 "$URL" 2>/dev/null | grep -q '<h1>Upwork Blaster</h1>'
+  curl -sL --max-time 5 "$URL" 2>/dev/null | grep -q '<h1>Upwork Blaster</h1>'
 }
 
 status() {
