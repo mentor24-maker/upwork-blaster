@@ -8,6 +8,7 @@
   "githubRepo": "mentor24-maker/upwork-blaster",
   "dopplerProject": "upwork-blaster",
   "dopplerConfig": "dev",
+  "dopplerLaneTokenFile": "~/.config/spirality/upwork-blaster-lanes.doppler-token",
   "launchdPrefix": "com.upwork-blaster",
   "logDir": "~/loop-logs",
   "mergePhrases": [
