@@ -163,6 +163,11 @@ export const SCHEMA = Object.freeze({
   trackerPublicUrl: { kind: 'funnelUrl', optional: true, default: null, nullable: true },
   tailscaleLabel:  { kind: 'string', optional: true, default: null, nullable: true },
   tailscaleSocket: { kind: 'string', optional: true, default: null, nullable: true },
+  // Spirality's manifest keys (its lib/projectConfig.mjs). Accepted so this
+  // project's own app scripts keep reading the file while its lanes run
+  // Spirality's release; this copy uses neither.
+  manifestVersion: { kind: 'version', optional: true, default: null },
+  dopplerLaneTokenFile: { kind: 'string', optional: true, default: null, nullable: true },
 });
 
 /** The ports Tailscale Funnel can publish on. */
@@ -220,6 +225,9 @@ function checkValue(key, value, spec, where) {
       if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) return String(value);
       if (typeof value === 'string' && /^[0-9]+$/.test(value)) return value;
       return fail(`must be a numeric ClickUp id (digits only), got ${JSON.stringify(value)}`);
+    case 'version':
+      if (value === 2) return value;
+      return fail(`must be 2, the manifest version this copy accepts, got ${JSON.stringify(value)}`);
     case 'port':
       if (typeof value === 'string' && /^[0-9]+$/.test(value)) value = Number(value);
       if (Number.isInteger(value) && value >= 1 && value <= 65535) return value;
