@@ -31,10 +31,13 @@ Upwork Blaster's tickets are the **Upwork Blaster** project on **the tracker**, 
 system that runs on the Mac Mini (http://mac-mini.local:4180, ids like
 `UB-12`). Every ticket touch goes through **`npm run clickup -- <command>`**
 (the name stayed from ClickUp days; it talks to whichever tracker
-`spirality.project.json` names). The command is Spirality's ticket door,
-copied into `loop/` and wrapped in Doppler (project `upwork-blaster`), so the token is
-supplied without any agent or human handling it. `loop/` is never edited
-here: a change is made in Spirality and copied in (`loop/README.md`).
+`spirality.project.json` names). The command is Spirality's own ticket door,
+run from Spirality's folder by `scripts/spirality.mjs` and wrapped in Doppler
+(project `upwork-blaster`), so the token is supplied without any agent or
+human handling it, and a fix made in Spirality is in force here at once.
+`node scripts/spirality.mjs where` prints
+which Spirality folder it uses. Only the settings reader is still copied
+into `loop/`, and it is never edited here (`loop/README.md`).
 
 On the Mini the door reaches the tracker at `127.0.0.1`. Anywhere else, put
 `TRACKER_API_URL=http://mac-mini.local:4180` in front of each command.
@@ -168,15 +171,14 @@ three reasons listed and named options (respec / split / drop).
 | `com.upwork-blaster.relay` | `npm run clickup -- relay`, no Claude | every 10 minutes |
 
 Each lane pulls a clean `main` before every pass and signs in to the tracker
-as itself (`loop-build`, `loop-review`, `loop-intake`, `relay`). The scripts
-are in `scripts/` (`install_loop_runner.sh`, `loop_runner.sh`, `run_relay.sh`
-and their helpers), copied from Spirality (`loop/README.md`).
-
-```bash
-/Users/daneofearth/WebApps/upwork-blaster/scripts/install_loop_runner.sh --status     # loaded? running? last pass?
-/Users/daneofearth/WebApps/upwork-blaster/scripts/install_loop_runner.sh              # install, or reinstall after a change
-/Users/daneofearth/WebApps/upwork-blaster/scripts/install_loop_runner.sh --uninstall  # remove all four
-```
+as itself (`loop-build`, `loop-review`, `loop-intake`, `relay`). Since PR #33 the lanes run Spirality's
+own runner scripts from Spirality's folder, at the Spirality release named in
+`~/loop-logs/releases/last-upwork-blaster`, and are installed and managed from
+Spirality (its `docs/INTEGRATION.md`). The older runner copies still in this
+repository's `scripts/` (`install_loop_runner.sh`, `loop_runner.sh`,
+`run_relay.sh` and their helpers) are not what the lanes run: do not run
+`scripts/install_loop_runner.sh` here, because it would point the lanes back
+at these old copies.
 
 The question is never "shall I start one", it is "what is it doing": each
 lane writes its log to `~/loop-logs/upwork-blaster-<lane>.log` on the Mini, and
@@ -198,7 +200,7 @@ Your day:
 
 ### What the `verify` gate is
 
-`npm run verify` is the definition of done. It is Upwork Blaster's own `verify` script (`node --test`). CI's `verify` check runs `npm run verify`, then the copied loop tests (`npm run test:loop`) on
+`npm run verify` is the definition of done. It is Upwork Blaster's own `verify` script (`node --test`). CI's `verify` check runs `npm run verify` on
 every pull request, and `main` cannot merge without it green. The build loop
 runs it before opening a PR; the review loop runs it again.
 

@@ -24,8 +24,8 @@ the hard way:
 Every piece of work on this repository is a ticket in the **Upwork Blaster** project
 of **the tracker**, the ticket system that runs on the Mini
 (`http://mac-mini.local:4180`, ids like `UB-12`). Work for another project
-goes in that project's queue, and a change to the loop itself (the ticket door
-in `loop/`, the skills' shared steps) is Spirality work, filed in Spirality's
+goes in that project's queue, and a change to the loop itself (the ticket door,
+which `npm run clickup` runs from Spirality's folder, the skills' shared steps) is Spirality work, filed in Spirality's
 project; never mixed.
 
 - Every ticket touch goes through `npm run clickup -- <command>`. The name
@@ -36,7 +36,7 @@ project; never mixed.
   never as Dane.
 - A pull request's title is the ticket's name, byte for byte, and its body
   carries the ticket link (`pr-opened` prints the exact line it accepts).
-  `npm run verify` is the definition of done. It is Upwork Blaster's own `verify` script (`node --test`). CI's `verify` check runs `npm run verify`, then the copied loop tests (`npm run test:loop`) on every
+  `npm run verify` is the definition of done. It is Upwork Blaster's own `verify` script (`node --test`). CI's `verify` check runs `npm run verify` on every
   pull request.
 - Two statuses are Dane's: `Needs your input` and `Ready to launch`. Only
   `ask` may set them, and no loop takes a ticket back out of them.
@@ -51,5 +51,6 @@ project; never mixed.
 4. **A step that fails says so.** Never a success line over a failed write.
 5. **One topic, one folder.** A separate git worktree per thread.
 
-`loop/` is a copy of Spirality's ticket door and is never edited here
-(`loop/README.md`).
+`npm run clickup` and `npm run doctor` run Spirality's own ticket door from
+Spirality's folder (`scripts/spirality.mjs`). `loop/` holds only a copy of
+Spirality's settings reader and is never edited here (`loop/README.md`).
