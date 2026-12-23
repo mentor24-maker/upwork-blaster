@@ -20,5 +20,3 @@ jobs:
       - run: npm ci
       - name: The project's check
         run: npm run verify
-      - name: The loop's copied tests
-        run: npm run test:loop

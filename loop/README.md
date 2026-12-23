@@ -1,25 +1,19 @@
 # loop/
 
-The ticket door for Upwork Blaster: the commands a session uses to read and move
-Upwork Blaster's tickets (`npm run clickup -- <command>`) and to check its keys and
-repository (`npm run doctor`).
+One file copied from [Spirality](https://github.com/mentor24-maker/spirality):
+`lib/projectConfig.mjs`, the reader for Upwork Blaster's own
+`spirality.project.json`, byte for byte from Spirality's `main` at commit
+`f935dbf` (Spirality SP-703). The app's shell scripts read their settings
+through it (`scripts/project_config.mjs`, `scripts/lib/trackerFiles.mjs`), and
+GitHub's checks run them without a copy of Spirality, so it stays here.
 
-Every file here except this README is copied byte for byte from
-[Spirality](https://github.com/mentor24-maker/spirality) at commit
-`b1600f2`, keeping Spirality's layout (`scripts/` beside `lib/`) so no import
-changes. The project settings it reads are Upwork Blaster's own
-`spirality.project.json` at the repository root.
+The ticket door is no longer copied. `npm run clickup` and `npm run doctor`
+run Spirality's own door from Spirality's folder (`scripts/spirality.mjs`,
+which finds the folder with `lib/spirality.cjs`: the release the lanes ran
+last, else `~/WebApps/spirality`). Until SP-703 this folder held a copy of the
+door from commit `b1600f2`, which fell so far behind that it refused the
+`usageLimitSleep` setting (UB-36).
 
-Do not edit these files here. A change is made in Spirality first, then
-copied in by Spirality's setup wizard (`npm run onboard:copy`) from a newer
-commit. `npm run test:loop` runs the copied tests.
-
-## The runner scripts
-
-The loop jobs on the Mini are run by files copied from the same Spirality
-commit. They live in the repository's own `scripts/`, not here, because each
-one finds the project's folder from where it sits. All are byte for byte
-except `scripts/project_config.mjs`, which imports
-`../loop/lib/projectConfig.mjs` instead of `../lib/projectConfig.mjs`.
-
-The pull request that brought them in lists every file and how it was checked.
+Do not edit the file here. When Spirality's settings reader learns a key this
+copy refuses, copy `lib/projectConfig.mjs` again from a newer Spirality commit
+and change the commit named above.
