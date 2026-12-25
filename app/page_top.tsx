@@ -27,6 +27,7 @@ export function PageTop({
                 <a href={c.href}>{c.label}</a>
               </li>
             ))}
+            <li aria-current="page">{title}</li>
           </ol>
         </nav>
       ) : null}

@@ -47,13 +47,23 @@ test('verify runs the type check before the tests', () => {
 
 // The home page sends a visitor who is not signed in on to /sign-in (UB-32:
 // the check missed that, and said NO about an app that was running fine).
+// The check looks for a marker in the served page. If the marker and the real
+// app ever disagree, --status would say NO about a healthy app.
+test('the answers check looks for the title that app/layout.tsx sets', () => {
+  const script = readFileSync(join(repo, 'scripts/install_app_service.sh'), 'utf8');
+  const marker = script.match(/grep -q '([^']+)'/)[1];
+  const layout = readFileSync(join(repo, 'app/layout.tsx'), 'utf8');
+  const title = layout.match(/title:\s*'([^']+)'/)[1];
+  assert.equal(marker, `<title>${title}</title>`);
+});
+
 test('--status follows the sign-in redirect before it says whether the app answers', async () => {
   const { createServer } = await import('node:http');
   const { execFile } = await import('node:child_process');
   const server = createServer((req, res) => {
     if (req.url === '/sign-in') {
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end('<html><body><h1>Upwork Blaster</h1></body></html>');
+      res.end('<html><head><title>Upwork Blaster</title></head><body><h1>Sign In</h1></body></html>');
     } else {
       res.writeHead(307, { location: '/sign-in' });
       res.end();
