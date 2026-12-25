@@ -11,7 +11,7 @@ and stay out of this one; only the base values are used here.
 | Where | What it holds |
 |---|---|
 | `app/globals.css`, above the line `==== Upwork Blaster's own values and styles` | alphire-ux's `css/tokens.css`, byte for byte: the colours, type, spacing and sizes every Alphire app shares. **Never edited here.** |
-| `app/globals.css`, below that line | Upwork Blaster's own values (`--ub-…`, Alphire UX 2.6) and the classes the screens use: the page, the header, the title row, headings, muted text, cards, the tile grid |
+| `app/globals.css`, below that line | Upwork Blaster's own values (`--ub-…`, Alphire UX 2.6) and the classes the screens use: the page, the header, the title row, headings, muted text, cards, the tile grid, the four button kinds (`btn`, `btn-primary`, `btn-save`, `btn-danger`, `btn-sm`), the box style and sizes (`w-number`, `w-short`, `w-long`) and the form layouts (`field`, `field-beside`, `check`, `field-grid`) |
 | `app/page_top.tsx` | The one title row every screen writes: trail, title (the only `<h1>`), the main button at the right, at most one line under it |
 | `app/site_header.tsx`, `app/nav.ts` | The one header on every signed-in screen, and the list of its links |
 
@@ -28,7 +28,12 @@ carries a `style=` of its own: it uses a class from `app/globals.css`.
   line under the title is longer than one sentence or 150 characters;
 - a screen is in neither the header nor Home;
 - a button, heading, summary, legend or label a screen writes out is not in
-  Title Case (Alphire UX 1.1, 1.3).
+  Title Case (Alphire UX 1.1, 1.3);
+- a `<button>` (or a link drawn as one) has no kind, has two, or a screen has
+  more than one blue button or one outside the title row (3.1, 3.7);
+- a box has no label that stays on the screen, is not one of the three sizes,
+  or a checkbox is not first in its label (6.1, 6.4, 6.7);
+- Approve This Exact Version is not below the draft and the answers.
 
 GitHub's check cannot read the private alphire-ux repository, so the test
 holds the commit the copy was taken from and the fingerprint instead.
@@ -56,9 +61,10 @@ copied here. The copy now in use is alphire-ux `d03515eb`.
 
 ## Where Upwork Blaster stands
 
-This ticket (UB-37) covers sections 1, 2 and 4, and 10.9. Buttons (3), forms
-(6), messages (7) and lists and tables (8) are the next tickets of the series;
-until then their colours are on the shared names and their design is as it was.
+UB-37 covered sections 1, 2 and 4, and 10.9. UB-38 covers buttons (3) and
+forms (6). Messages (7) and lists and tables (8) are the next tickets of the
+series; until then their colours are on the shared names and their design is
+as it was.
 
 | Rule | Where it stands |
 |---|---|
@@ -69,6 +75,13 @@ until then their colours are on the shared names and their design is as it was.
 | 4.1 to 4.3 One title row; plain title; trail only where pages nest; one line under it | Met on every screen. The trails: Saved Jobs › New Job; Inbox › Proposal; Inbox › Proposal › Final Review and Version History. Longer explanations sit below the title row as ordinary text; none was dropped |
 | 4.4 Three heading levels | Met: `h2` is a section, `h3` a sub-section, `.card-title` a card or column |
 | 10.9 A page of links is a grid of tiles | Met on Home |
+| 3.1 to 3.6 Four kinds, two sizes, hover, disabled, focus | Met: every button is `btn` plus at most one kind, drawn in `app/globals.css`. Green: every Save, Save Changes, Save Draft, Save Answer, Save Next Action, Save Job, Save as a New Version, Pursue, Approve This Exact Version, I Sent It, and the Add buttons that store what was typed (Add to Portfolio, Add Note, Add). Red: Remove. White: Pass, Revisit, Bring Back, Move, Compare, Copy, Write the Draft Again, Sign Out and both mode switches. `btn-sm` is drawn but no screen has a table row yet (tickets 3 and 4) |
+| 3.7 One main action, in the title row | Met: the one blue button is the title row's link or Sign In (Add a Job on Saved Jobs and Inbox, Add an Entry, Final Review and Approval, Sign In). Save buttons that sit in the title row (Save Job, Save as a New Version) are green |
+| 6.1 A permanent label on every box | Met. The draft and each answer, which had none, now have one. Examples inside an empty box (`placeholder`) are examples only |
+| 6.2 Label beside a short setting, above a text box | Met: beside for Job Type, Connects to Apply, Status, Move To, Older and Newer; above for every text box |
+| 6.4, 6.5 Three sizes, one style | Met: number, short and long boxes from the shared widths; one border, corner, padding and fill; no box is as wide as its form |
+| 6.7 Checkbox on the left of its label | Met: Approved for Use and the Remove confirmation |
+| 6.10 Label wrapping setting | Not built: the forms use the default, Up to Two Lines, by letting a label wrap between words |
 
 ### Exception: the Demo banner
 
@@ -79,8 +92,18 @@ reading made-up data as real is the mistake it exists to prevent. Its yellow
 is `--ub-demo-bg`. In Demo mode the switch back to Manual lives in the banner;
 in Manual mode the switch sits in the header beside Sign Out.
 
-### Exception: one main button that is not beside its form
+### Exception: a form's main button that is not beside its form
 
-A form's main button (Save Job, Save as a New Version, Approve This Exact
-Version, Sign In) sits in the title row at the right (3.7) and submits its form
-through the button's `form="…"` attribute, so what a button saves is unchanged.
+Save Job, Save as a New Version and Sign In sit in the title row at the right
+(3.7) and submit their form through the button's `form="…"` attribute, so what
+a button saves is unchanged.
+
+### Exception: Approve This Exact Version
+
+Alphire UX 4.1 puts a screen's main button in the title row. Approve This Exact
+Version does not: it is the last thing on Final Review, below the draft and the
+answers it approves. In the title row it let someone approve before reading
+what they were approving, and approving one exact version is the point of the
+screen. It is green (3.2), shows only when the proposal is not approved and
+nothing blocks it, and `test/alphire_ux.test.mjs` fails if it moves above the
+draft or the answers.

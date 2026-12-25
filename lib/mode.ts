@@ -72,7 +72,7 @@ export function ModeBar({ mode, canSwitch = true }: { mode: Mode; canSwitch?: bo
     'form',
     { method: 'post', action: '/api/mode', className: 'inline-form' },
     createElement('input', { type: 'hidden', name: 'mode', value: other }),
-    createElement('button', { type: 'submit' }, label),
+    createElement('button', { type: 'submit', className: 'btn' }, label),
   );
   if (mode !== 'demo') {
     if (!canSwitch) return null;
@@ -87,7 +87,7 @@ export function ModeBar({ mode, canSwitch = true }: { mode: Mode; canSwitch?: bo
       ? createElement(
           'form',
           { method: 'post', action: '/api/demo', className: 'inline-form' },
-          createElement('button', { type: 'submit' }, RELOAD_LABEL),
+          createElement('button', { type: 'submit', className: 'btn' }, RELOAD_LABEL),
         )
       : null,
   );

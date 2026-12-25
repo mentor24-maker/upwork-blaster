@@ -486,55 +486,227 @@ h3 {
   margin-bottom: var(--space-3);
 }
 
-/* Forms (their design is ticket 3's). */
+/* Buttons (Alphire UX 3): four kinds and two sizes. A button takes a kind and never sets its own size or colour. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  min-width: fit-content;
+  height: var(--btn-height);
+  padding: 0 var(--btn-pad-x);
+  border: 1px solid var(--btn-secondary-border);
+  border-radius: var(--radius-btn);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-ink);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--btn-secondary-hover-bg);
+  border-color: var(--btn-secondary-hover-border);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--btn-secondary-bg);
+  border-color: var(--btn-secondary-disabled-border);
+  color: var(--btn-secondary-disabled-ink);
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.btn-primary,
+.btn-save,
+.btn-danger {
+  color: var(--btn-text);
+}
+
+.btn-primary {
+  background: var(--btn-blue);
+  border-color: var(--btn-blue);
+}
+
+.btn-primary:hover {
+  background: var(--btn-blue-hover);
+  border-color: var(--btn-blue-hover);
+}
+
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+  background: var(--btn-blue-disabled);
+  border-color: var(--btn-blue-disabled);
+  color: var(--btn-text);
+}
+
+.btn-save {
+  background: var(--btn-green);
+  border-color: var(--btn-green);
+}
+
+.btn-save:hover {
+  background: var(--btn-green-hover);
+  border-color: var(--btn-green-hover);
+}
+
+.btn-save:disabled,
+.btn-save[aria-disabled="true"] {
+  background: var(--btn-green-disabled);
+  border-color: var(--btn-green-disabled);
+  color: var(--btn-text);
+}
+
+.btn-danger {
+  background: var(--btn-danger-flat);
+  border-color: var(--btn-danger-flat);
+}
+
+.btn-danger:hover {
+  background: var(--btn-danger-flat-hover);
+  border-color: var(--btn-danger-flat-hover);
+}
+
+.btn-danger:disabled,
+.btn-danger[aria-disabled="true"] {
+  background: var(--btn-danger-flat-disabled);
+  border-color: var(--btn-danger-flat-disabled);
+  color: var(--btn-text);
+}
+
+.btn-sm {
+  height: var(--btn-height-sm);
+  padding: 0 var(--btn-pad-x-sm);
+  font-size: var(--text-xs);
+}
+
+/* A row of buttons, or a box and the button that goes with it. */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* Boxes (Alphire UX 6.4, 6.5): one style, sized to what goes in them, never wider than the space they sit in. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select,
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--field-pad-y) var(--field-pad-x);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-input);
+  background: var(--bg-input);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--ink-primary);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled,
+input:read-only {
+  color: var(--ink-muted);
+}
+
+input[type="checkbox"] {
+  margin: 0.2rem 0 0;
+  flex: 0 0 auto;
+}
+
+.w-number {
+  width: var(--field-w-number);
+}
+
+.w-short {
+  width: var(--field-w-short);
+}
+
+.w-long {
+  width: var(--field-w-long);
+}
+
+/* Forms (Alphire UX 6.1 to 6.7). A text box takes its label above it. */
 .field {
   display: block;
   margin-bottom: var(--space-5);
 }
 
+.field-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
 .field-hint {
   display: block;
+  margin-bottom: var(--space-1);
   color: var(--ink-muted);
   font-size: var(--text-base);
+  font-weight: 400;
 }
 
-.input {
-  display: block;
-  width: 100%;
-  max-width: 40rem;
-  margin-top: var(--space-1);
+/* A short setting keeps its label beside it. */
+.field-beside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-5);
 }
 
-.input.auto {
-  width: auto;
+.field-beside .field-label {
+  margin: 0;
 }
 
-.input.number {
-  width: 6rem;
+/* A checkbox on the left of its label, one per line. */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
-.fill-width {
-  width: 100%;
-  box-sizing: border-box;
+.check .field-label {
+  margin: 0;
 }
 
-.inherit-font {
-  font-family: inherit;
+/* Several short settings lined up as one group: labels in a column, boxes in the next. */
+.field-grid {
+  display: grid;
+  grid-template-columns: minmax(var(--field-label-min), max-content) auto;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  justify-content: start;
+  margin-bottom: var(--space-5);
+}
+
+.field-grid .field-label {
+  max-width: var(--field-label-max);
+  margin: 0;
 }
 
 .fieldset-narrow {
   max-width: 40rem;
   margin-bottom: var(--space-5);
-}
-
-.reason-input {
-  width: 24rem;
-  max-width: 100%;
-}
-
-.question-input {
-  width: 28rem;
-  max-width: 100%;
 }
 
 .total-line {

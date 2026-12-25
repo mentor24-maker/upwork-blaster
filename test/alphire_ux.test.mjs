@@ -275,3 +275,165 @@ test('buttons, headings, summaries, legends and labels a screen writes out are i
   assert.ok(seen >= 25, `the check read ${seen} names; the pattern no longer matches the screens`);
   assert.deepEqual(found, []);
 });
+
+// ── Buttons and forms (Alphire UX 3 and 6, UB-38) ────────────────────────
+
+const screenFiles = [...filesUnder('app', /\.tsx$/), 'lib/mode.ts'];
+const stripped = (file) => read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/** Every <button> and every createElement('button') in a file, as the text of its opening tag. */
+export function buttonTags(text) {
+  return [
+    ...[...text.matchAll(/<button\b[^>]*>/g)].map((m) => m[0]),
+    ...[...text.matchAll(/createElement\(\s*'button',\s*\{[^}]*\}/g)].map((m) => m[0]),
+  ];
+}
+const KINDS = ['btn-primary', 'btn-save', 'btn-danger'];
+const kindProblem = (tag) => {
+  const classes = (tag.match(/class(?:Name)?(?:=|:\s*)(?:\{?\s*)?['"]([^'"]*)['"]/) ?? [])[1];
+  if (!classes || !/(?:^|\s)btn(?:\s|$)/.test(classes)) return 'has no kind (class "btn" plus at most one of btn-primary, btn-save, btn-danger)';
+  if (KINDS.filter((k) => classes.split(/\s+/).includes(k)).length > 1) return 'has two kinds';
+  return null;
+};
+
+test('the check for a button with no kind sees one', () => {
+  assert.equal(kindProblem('<button type="submit">'), 'has no kind (class "btn" plus at most one of btn-primary, btn-save, btn-danger)');
+  assert.ok(kindProblem('<button type="submit" className="btn-save">'));
+  assert.ok(kindProblem('<button className="btn btn-save btn-danger">'));
+  assert.equal(kindProblem('<button type="submit" className="btn btn-save">'), null);
+  assert.equal(kindProblem("createElement('button', { type: 'submit', className: 'btn' }"), null);
+});
+
+test('every button on every screen takes one of the four kinds (Alphire UX 3.1)', () => {
+  const found = [];
+  let seen = 0;
+  for (const file of screenFiles) {
+    for (const tag of buttonTags(stripped(file))) {
+      seen += 1;
+      const problem = kindProblem(tag);
+      if (problem) found.push(`${file}: ${tag.slice(0, 80)} ${problem}`);
+    }
+  }
+  assert.ok(seen >= 20, `the check read ${seen} buttons; the pattern no longer matches the screens`);
+  assert.deepEqual(found, []);
+});
+
+test('a link drawn as a button takes a kind too, and the one blue button is in the title row (Alphire UX 3.7)', () => {
+  for (const file of screenFiles) {
+    const text = stripped(file);
+    for (const m of text.matchAll(/<a\b[^>]*className="[^"]*\bbtn\b[^"]*"[^>]*>/g)) assert.equal(kindProblem(m[0]), null, `${file}: ${m[0]}`);
+    const blue = [...text.matchAll(/btn-primary/g)];
+    assert.ok(blue.length <= 1, `${file} has ${blue.length} blue buttons`);
+    if (blue.length === 1) {
+      const actions = text.indexOf('actions={');
+      assert.ok(actions >= 0 && blue[0].index > actions, `${file}: the blue button is not in the title row`);
+    }
+  }
+});
+
+test('the four kinds and two sizes are drawn with hover, disabled and focus, and nothing fades (Alphire UX 3.2 to 3.6)', () => {
+  const sheet = withoutComments(own);
+  for (const kind of ['.btn', '.btn-primary', '.btn-save', '.btn-danger']) {
+    assert.match(sheet, new RegExp(`${kind.replace('.', '\\.')}:hover`), `${kind} has a hover`);
+    assert.match(sheet, new RegExp(`${kind.replace('.', '\\.')}:disabled`), `${kind} has a disabled look`);
+  }
+  assert.match(sheet, /\.btn:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring-color\)/);
+  assert.match(sheet, /\.btn\s*\{[^}]*height:\s*var\(--btn-height\)/);
+  assert.match(sheet, /\.btn-sm\s*\{[^}]*height:\s*var\(--btn-height-sm\)/);
+  assert.doesNotMatch(sheet, /opacity/, 'disabled is a colour, never a fade');
+});
+
+test('the Save and go-ahead buttons are green, Remove is red, the rest are white (Alphire UX 3.2)', () => {
+  const green = { 'app/preferences/page.tsx': ['Save as a New Version'], 'app/jobs/new/page.tsx': ['Save Job'], 'app/inbox/page.tsx': ['Pursue'], 'app/proposals/[id]/review/page.tsx': ['Approve This Exact Version', 'I Sent It'], 'app/proposals/[id]/page.tsx': ['Save Draft', 'Save Answer'], 'app/portfolio/page.tsx': ['Save Changes'], 'app/pipeline/page.tsx': ['Save Next Action'] };
+  for (const [file, names] of Object.entries(green)) {
+    const text = stripped(file);
+    for (const name of names) assert.match(text, new RegExp(`btn btn-save"[^>]*>\\s*${name}\\s*<`), `${file}: ${name} is green`);
+  }
+  assert.match(stripped('app/portfolio/page.tsx'), /btn btn-danger"[^>]*>\s*Remove\s*</);
+  assert.match(stripped('app/sign-in/page.tsx'), /btn btn-primary"[^>]*>\s*Sign In\s*</);
+  for (const [file, name] of [['app/inbox/page.tsx', 'Pass'], ['app/inbox/page.tsx', 'Revisit'], ['app/layout.tsx', 'Sign Out'], ['app/proposals/[id]/versions/page.tsx', 'Compare'], ['app/pipeline/page.tsx', 'Move']]) {
+    assert.match(stripped(file), new RegExp(`className="btn"[^>]*>\\s*${name}\\s*<`), `${file}: ${name} is white`);
+  }
+  assert.match(read('app/proposals/[id]/review/copy_button.tsx'), /className="btn" data-copy/);
+});
+
+/** Every box (not a hidden field) in a file, as its opening tag and where it starts. */
+function boxes(text) {
+  return [...text.matchAll(/<(input|select|textarea)\b[^>]*?\/?>/g)]
+    .filter((m) => !/type="hidden"/.test(m[0]))
+    .map((m) => ({ tag: m[0], kind: m[1], at: m.index, checkbox: /type="checkbox"/.test(m[0]) }));
+}
+const labelled = (text, box) => {
+  if (/aria-label=/.test(box.tag)) return true;
+  if (text.lastIndexOf('<label', box.at) > text.lastIndexOf('</label>', box.at)) return true;
+  const id = box.tag.match(/\sid=(\{[^}]*\}|"[^"]*")/)?.[1];
+  return Boolean(id) && text.includes(`htmlFor=${id}`);
+};
+
+test('every box has a label that stays on the screen (Alphire UX 6.1)', () => {
+  const found = [];
+  let seen = 0;
+  for (const file of filesUnder('app', /\.tsx$/)) {
+    const text = stripped(file);
+    for (const box of boxes(text)) {
+      seen += 1;
+      if (!labelled(text, box)) found.push(`${file}: ${box.tag.slice(0, 80)} has no label`);
+    }
+  }
+  assert.ok(seen >= 25, `the check read ${seen} boxes; the pattern no longer matches the screens`);
+  assert.deepEqual(found, []);
+  assert.ok(!labelled('<form><input name="x" /></form>', boxes('<form><input name="x" /></form>')[0]), 'the check sees a box with no label');
+});
+
+test('a text box or number box is one of the three sizes, and none is as wide as its form (Alphire UX 6.4)', () => {
+  const found = [];
+  for (const file of filesUnder('app', /\.tsx$/)) {
+    const text = stripped(file);
+    if (/fill-width|width:\s*100%/.test(text)) found.push(`${file}: a box as wide as its container`);
+    for (const box of boxes(text)) {
+      if (box.checkbox || box.kind === 'select') continue;
+      if (!/className="[^"]*\bw-(?:number|short|long)\b/.test(box.tag)) found.push(`${file}: ${box.tag.slice(0, 80)} is not sized`);
+    }
+  }
+  assert.deepEqual(found, []);
+  const sheet = withoutComments(own);
+  for (const size of ['number', 'short', 'long']) assert.match(sheet, new RegExp(`\\.w-${size}\\s*\\{[^}]*width:\\s*var\\(--field-w-${size}\\)`));
+});
+
+test('one box style: the border, corners, padding and fill of Alphire UX 6.5', () => {
+  const rule = withoutComments(own).match(/textarea\s*\{([^}]*)\}/)[1];
+  assert.match(rule, /border:\s*1px solid var\(--border-light\)/);
+  assert.match(rule, /border-radius:\s*var\(--radius-input\)/);
+  assert.match(rule, /padding:\s*var\(--field-pad-y\) var\(--field-pad-x\)/);
+  assert.match(rule, /background:\s*var\(--bg-input\)/);
+  assert.match(withoutComments(own), /textarea:focus\s*\{[^}]*border-color:\s*var\(--ink-primary\)/);
+});
+
+test('a checkbox sits on the left of its label (Alphire UX 6.7)', () => {
+  for (const file of filesUnder('app', /\.tsx$/)) {
+    const text = stripped(file);
+    for (const m of text.matchAll(/<label[^>]*>([\s\S]*?)<\/label>/g)) {
+      if (!/type="checkbox"/.test(m[1])) continue;
+      assert.match(m[1].trim(), /^<input[^>]*type="checkbox"/, `${file}: the checkbox is not first in its label`);
+    }
+  }
+});
+
+test('the five ranking weights are one group with their total', () => {
+  const page = stripped('app/preferences/page.tsx');
+  assert.match(page, /<div className="field-grid">[\s\S]*<WeightsTotal[\s\S]*<\/div>/);
+  assert.match(withoutComments(own), /\.field-grid\s*\{[^}]*grid-template-columns:\s*minmax\(var\(--field-label-min\), max-content\)/);
+});
+
+test('Final Review ends with the approval, below the text and the answers it approves', () => {
+  const page = stripped('app/proposals/[id]/review/page.tsx');
+  const button = page.indexOf('Approve This Exact Version');
+  assert.ok(button > 0);
+  assert.ok(button > page.indexOf('data-review="draft"'), 'Approve comes after the draft');
+  assert.ok(button > page.indexOf('data-review="answer"'), 'Approve comes after the answers');
+  assert.ok(button > page.indexOf('<h2>Screening Answers</h2>'));
+  assert.equal((page.match(/Approve This Exact Version/g) ?? []).length, 1);
+  assert.doesNotMatch(page.slice(page.indexOf('<PageTop'), page.indexOf('/>', page.indexOf('<PageTop'))), /actions=/, 'the title row holds no approval');
+  assert.match(page, /state\.state !== 'approved' && !block\.blocked \? \(\s*(?:\/\/[^\n]*\n\s*)?<form id="approve-form"/);
+  assert.match(read('docs/ALPHIRE_UX.md'), /Exception: Approve This Exact Version/);
+});

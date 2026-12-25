@@ -215,7 +215,7 @@ On the **New Job** screen, fill in the three required boxes:
 - **The Post’s Text (Required)**: paste the whole description.
 
 You may leave **Budget or Rate**, **Job Type**, **Posted**, **About the
-client** and **Connects to apply** blank. When you save, the AI reads them
+Client** and **Connects to Apply** blank. When you save, the AI reads them
 out of the post's text. Anything the post does not say stays *unknown*,
 rather than being guessed, and anything you typed yourself is never
 replaced.
@@ -292,8 +292,8 @@ save; the flag clears when the claim can be backed up.
 - Edit the draft in the box and press **Save Draft**.
 - Under **Screening Questions**, answer each question the job asks and press
   **Save Answer**. An unanswered one shows **⚑ Needs an answer**. If the
-  post asks a question the AI missed, type it in **Add a question the job
-  asks** and press **Add**.
+  post asks a question the AI missed, type it in **Add a Question the Job
+  Asks** and press **Add**.
 - If the AI could not write a draft, the screen says *No draft yet* and why;
   press **Write the Draft Again**.
 - When it reads right, click **Final Review and Approval**.
@@ -417,7 +417,7 @@ scored**, or *No draft yet* on the Proposal screen).
 - *Claude did not answer* or *Claude refused the request* is usually a
   short outage or a problem with the Anthropic account (for example, credit
   ran out). Try again a little later; on the Proposal screen, press **Write the
-  draft again**.
+  Draft Again**.
 - The job itself is always saved; only the AI's part is missing.
 
 **The page does not load.**

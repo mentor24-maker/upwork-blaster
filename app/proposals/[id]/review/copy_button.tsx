@@ -51,7 +51,7 @@ export function CopyButton({ text, label, proposal, part }: { text: string; labe
   };
   return (
     <span>
-      <button type="button" data-copy={label} onClick={onClick}>
+      <button type="button" className="btn" data-copy={label} onClick={onClick}>
         Copy {label}
       </button>{' '}
       <span aria-live="polite" className={said === 'failed' ? 'muted error-text' : 'muted ok-text'}>

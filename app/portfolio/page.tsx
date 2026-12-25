@@ -17,12 +17,12 @@ function EntryFields({ entry }: { entry?: SavedEntry }) {
   return (
     <>
       <label className="field">
-        Project
-        <input className="input" name="project" required maxLength={200} defaultValue={entry?.project ?? ''} />
+        <span className="field-label">Project</span>
+        <input className="w-short" name="project" required maxLength={200} defaultValue={entry?.project ?? ''} />
       </label>
-      <label className="field">
-        Status
-        <select className="input auto" name="status" defaultValue={entry?.status ?? 'delivered'}>
+      <label className="field-beside">
+        <span className="field-label">Status</span>
+        <select name="status" defaultValue={entry?.status ?? 'delivered'}>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
               {STATUS_LABELS[s]}
@@ -31,20 +31,22 @@ function EntryFields({ entry }: { entry?: SavedEntry }) {
         </select>
       </label>
       <label className="field">
-        Features
+        <span className="field-label">Features</span>
         <span className="field-hint">What it does or shows, in your words. A proposal may quote this.</span>
-        <textarea className="input" name="features" rows={4} defaultValue={entry?.features ?? ''} />
+        <textarea className="w-long" name="features" rows={4} defaultValue={entry?.features ?? ''} />
       </label>
       <label className="field">
-        Links
+        <span className="field-label">Links</span>
         <span className="field-hint">One web address per line (up to {MAX_LINKS}).</span>
-        <textarea className="input" name="links" rows={3} defaultValue={entry?.links.join('\n') ?? ''} />
+        <textarea className="w-long" name="links" rows={3} defaultValue={entry?.links.join('\n') ?? ''} />
       </label>
-      <label className="field">
-        <input type="checkbox" name="approvedForUse" value="1" defaultChecked={entry?.approvedForUse ?? false} /> Approved
-        for Use
+      <div className="field">
+        <label className="check">
+          <input type="checkbox" name="approvedForUse" value="1" defaultChecked={entry?.approvedForUse ?? false} />
+          <span className="field-label">Approved for Use</span>
+        </label>
         <span className="field-hint">Only approved entries can ever be cited in a proposal.</span>
-      </label>
+      </div>
     </>
   );
 }
@@ -66,7 +68,11 @@ export default async function PortfolioPage({
       <PageTop
         title="Portfolio"
         note="The projects and facts a proposal is allowed to cite."
-        actions={<a href="#add-entry">Add an Entry</a>}
+        actions={
+          <a href="#add-entry" className="btn btn-primary">
+            Add an Entry
+          </a>
+        }
       />
       <p>
         {entries.length} entr{entries.length === 1 ? 'y' : 'ies'}, {approved} approved for use.
@@ -107,16 +113,22 @@ export default async function PortfolioPage({
                   <input type="hidden" name="action" value="update" />
                   <input type="hidden" name="id" value={e.id} />
                   <EntryFields entry={e} />
-                  <button type="submit">Save Changes</button>
+                  <button type="submit" className="btn btn-save">
+                    Save Changes
+                  </button>
                 </form>
               </details>
               <form method="post" action="/api/portfolio" className="mt-3">
                 <input type="hidden" name="action" value="remove" />
                 <input type="hidden" name="id" value={e.id} />
-                <label>
+                <label className="check">
                   <input type="checkbox" name="confirm" required /> Yes, Remove This Entry for Good
                 </label>
-                <button type="submit">Remove</button>
+                <div className="btn-row">
+                  <button type="submit" className="btn btn-danger">
+                    Remove
+                  </button>
+                </div>
               </form>
             </li>
           ))}
@@ -127,7 +139,9 @@ export default async function PortfolioPage({
       <form method="post" action="/api/portfolio">
         <input type="hidden" name="action" value="add" />
         <EntryFields />
-        <button type="submit">Add to Portfolio</button>
+        <button type="submit" className="btn btn-save">
+          Add to Portfolio
+        </button>
       </form>
     </main>
   );

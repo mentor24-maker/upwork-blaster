@@ -70,45 +70,51 @@ function Card({ c, notice }: { c: PipelineCard; notice: Notice | null }) {
       <form method="post" action="/api/pipeline" className="mt-3">
         <input type="hidden" name="proposal" value={id} />
         <input type="hidden" name="action" value="move" />
-        <label>
-          Move To{' '}
-          <select name="status" defaultValue={c.status}>
+        <div className="field-beside">
+          <label className="field-label" htmlFor={`move-${id}`}>
+            Move To
+          </label>
+          <select id={`move-${id}`} name="status" defaultValue={c.status}>
             {PIPELINE_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {PIPELINE_LABELS[s]}
               </option>
             ))}
           </select>
-        </label>{' '}
-        <button type="submit">Move</button>
+          <button type="submit" className="btn">
+            Move
+          </button>
+        </div>
       </form>
 
       <form method="post" action="/api/pipeline" className="mt-3">
         <input type="hidden" name="proposal" value={id} />
         <input type="hidden" name="action" value="next" />
-        <label>
-          Next Action
-          <br />
+        <label className="field">
+          <span className="field-label">Next Action</span>
           <input
             name="text"
             defaultValue={c.nextAction ?? ''}
             maxLength={MAX_NEXT_ACTION}
             placeholder="e.g. Reply to their question by Friday"
-            className="fill-width"
+            className="w-long"
           />
         </label>
-        <button type="submit">Save Next Action</button>
+        <button type="submit" className="btn btn-save">
+          Save Next Action
+        </button>
       </form>
 
       <form method="post" action="/api/pipeline" className="mt-3">
         <input type="hidden" name="proposal" value={id} />
         <input type="hidden" name="action" value="note" />
-        <label>
-          Add a Note
-          <br />
-          <textarea name="text" rows={2} maxLength={MAX_NOTE} className="fill-width" />
+        <label className="field">
+          <span className="field-label">Add a Note</span>
+          <textarea name="text" rows={2} maxLength={MAX_NOTE} className="w-long" />
         </label>
-        <button type="submit">Add Note</button>
+        <button type="submit" className="btn btn-save">
+          Add Note
+        </button>
       </form>
 
       {c.notes.length > 0 ? (

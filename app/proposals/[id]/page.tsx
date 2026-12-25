@@ -62,7 +62,7 @@ export default async function ProposalPage({
         trail={[{ label: 'Inbox', href: '/inbox' }]}
         note="Edit the draft and answer the screening questions here."
         actions={
-          <a href={`/proposals/${proposal.id}/review`}>
+          <a href={`/proposals/${proposal.id}/review`} className="btn btn-primary">
             {approval.state === 'approved' ? 'Copy It and Mark It Sent' : 'Final Review and Approval'}
           </a>
         }
@@ -150,16 +150,20 @@ export default async function ProposalPage({
               <form method="post" action="/api/proposals">
                 <input type="hidden" name="proposal" value={String(proposal.id)} />
                 <input type="hidden" name="action" value="edit-draft" />
-                <textarea
-                  name="draft"
-                  aria-label="Draft Proposal"
-                  rows={16}
-                  required
-                  maxLength={MAX_DRAFT}
-                  defaultValue={proposal.draft}
-                  className="fill-width inherit-font"
-                />
-                <button type="submit">Save Draft</button>
+                <label className="field">
+                  <span className="field-label">Draft Proposal</span>
+                  <textarea
+                    name="draft"
+                    rows={16}
+                    required
+                    maxLength={MAX_DRAFT}
+                    defaultValue={proposal.draft}
+                    className="w-long"
+                  />
+                </label>
+                <button type="submit" className="btn btn-save">
+                  Save Draft
+                </button>
               </form>
               <hr />
               <p className="muted">
@@ -178,7 +182,9 @@ export default async function ProposalPage({
               <form method="post" action="/api/proposals">
                 <input type="hidden" name="proposal" value={String(proposal.id)} />
                 <input type="hidden" name="action" value="retry-draft" />
-                <button type="submit">Write the Draft Again</button>
+                <button type="submit" className="btn">
+                  Write the Draft Again
+                </button>
               </form>
             </>
           )}
@@ -209,14 +215,13 @@ export default async function ProposalPage({
                 <input type="hidden" name="proposal" value={String(proposal.id)} />
                 <input type="hidden" name="action" value="answer" />
                 <input type="hidden" name="question_id" value={String(q.id)} />
-                <textarea
-                  name="answer"
-                  rows={3}
-                  maxLength={MAX_ANSWER}
-                  defaultValue={q.answer ?? ''}
-                  className="fill-width"
-                />
-                <button type="submit">Save Answer</button>
+                <label className="field">
+                  <span className="field-label">Your Answer</span>
+                  <textarea name="answer" rows={3} maxLength={MAX_ANSWER} defaultValue={q.answer ?? ''} className="w-long" />
+                </label>
+                <button type="submit" className="btn btn-save">
+                  Save Answer
+                </button>
               </form>
             </li>
           ))}
@@ -224,11 +229,13 @@ export default async function ProposalPage({
         <form method="post" action="/api/proposals">
           <input type="hidden" name="proposal" value={String(proposal.id)} />
           <input type="hidden" name="action" value="add-question" />
-          <label>
-            Add a Question the Job Asks:{' '}
-            <input name="question" maxLength={MAX_QUESTION} className="question-input" />
-          </label>{' '}
-          <button type="submit">Add</button>
+          <label className="field">
+            <span className="field-label">Add a Question the Job Asks</span>
+            <input name="question" maxLength={MAX_QUESTION} className="w-long" />
+          </label>
+          <button type="submit" className="btn btn-save">
+            Add
+          </button>
         </form>
       </section>
     </main>

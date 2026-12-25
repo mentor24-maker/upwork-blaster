@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 export function WeightsTotal({ names }: { names: string[] }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   const [total, setTotal] = useState<number | null>(null);
 
   useEffect(() => {
@@ -26,9 +26,14 @@ export function WeightsTotal({ names }: { names: string[] }) {
     return () => form.removeEventListener('input', update);
   }, [names]);
 
+  // Two cells of the weights' grid: the label in the labels' column, the running total under the boxes.
+  const bad = total !== null && total !== 100;
   return (
-    <p ref={ref} aria-live="polite" className={total === null || total === 100 ? 'total-line' : 'total-line error-text'}>
-      {total === null ? null : total === 100 ? 'Total: 100' : `Total: ${total} (must be 100)`}
-    </p>
+    <>
+      <span className={bad ? 'field-label error-text' : 'field-label'}>Total</span>
+      <span ref={ref} aria-live="polite" className={bad ? 'total-line error-text' : 'total-line'}>
+        {total === null ? null : total === 100 ? '100' : `${total} (must be 100)`}
+      </span>
+    </>
   );
 }
