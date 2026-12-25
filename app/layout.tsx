@@ -3,6 +3,8 @@ import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { isSignedInToken, SESSION_COOKIE } from '../lib/session.ts';
 import { currentMode, ModeBar } from '../lib/mode.ts';
+import { SiteHeader } from './site_header.tsx';
+import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Upwork Blaster',
@@ -17,17 +19,22 @@ async function signedIn(): Promise<boolean> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const isIn = await signedIn();
+  const mode = currentMode();
   return (
     <html lang="en">
-      <body style={{ fontFamily: 'system-ui, sans-serif', margin: '2rem' }}>
-        {/* The Demo banner shows on every page while Demo is on (lib/mode.ts). */}
-        <ModeBar mode={currentMode()} canSwitch={isIn} />
+      <body>
+        {/* The Demo banner shows above everything, on every page, sign-in included, while Demo is on (lib/mode.ts). */}
+        {mode === 'demo' ? <ModeBar mode={mode} canSwitch={isIn} /> : null}
         {isIn ? (
-          <form method="post" action="/api/sign-out" style={{ float: 'right' }}>
-            <button type="submit">Sign out</button>
-          </form>
+          <SiteHeader>
+            {/* In Manual mode the mode switch sits here; in Demo mode it sits in the banner above. */}
+            {mode === 'manual' ? <ModeBar mode={mode} canSwitch /> : null}
+            <form method="post" action="/api/sign-out" className="inline-form">
+              <button type="submit">Sign Out</button>
+            </form>
+          </SiteHeader>
         ) : null}
-        {children}
+        <div className="page">{children}</div>
       </body>
     </html>
   );

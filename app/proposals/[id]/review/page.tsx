@@ -5,6 +5,7 @@ import { KIND_LABELS } from '../../../../lib/claimCheck.ts';
 import { getProposal, unanswered } from '../../../../lib/draft.ts';
 import { getJob } from '../../../../lib/jobs.ts';
 import { copyText, latestSent } from '../../../../lib/sent.ts';
+import { PageTop } from '../../../page_top.tsx';
 import { CopyButton } from './copy_button.tsx';
 
 // The final review screen (task 3.3, hand-off §5D): exactly what Dane would
@@ -16,11 +17,6 @@ export const dynamic = 'force-dynamic';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
-const muted = { color: '#666', fontSize: '0.9em' } as const;
-const box = { border: '1px solid #ccc', borderRadius: 6, padding: '0.75rem 1rem' } as const;
-const prose = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'inherit', margin: 0 } as const;
-const banner = (bg: string, border: string) =>
-  ({ background: bg, border: `1px solid ${border}`, borderRadius: 6, padding: '0.5rem 0.75rem' }) as const;
 
 const ERRORS: Record<string, string> = {
   'bad-form': 'That approval did not say which version it was for. Nothing was approved.',
@@ -66,53 +62,61 @@ export default async function ReviewPage({
   const sentThisVersion = sent !== undefined && state.state === 'approved' && sent.approvalId === state.approval.id;
 
   return (
-    <main style={{ maxWidth: '48rem' }}>
-      <p>
-        <a href={workspace}>← Back to the workspace to edit</a>
-      </p>
-      <h1>Final review</h1>
-      <p style={muted}>
-        For: <strong>{job.title}</strong>
-      </p>
-      <p role="note" style={banner('#fff7e0', '#e0c060')}>
+    <main className="narrow">
+      <PageTop
+        title="Final Review"
+        trail={[
+          { label: 'Inbox', href: '/inbox' },
+          { label: 'Proposal', href: workspace },
+        ]}
+        note={<>For: {job.title}</>}
+        actions={
+          state.state !== 'approved' && !block.blocked ? (
+            <button type="submit" form="approve-form">
+              Approve This Exact Version
+            </button>
+          ) : null
+        }
+      />
+      <p role="note" className="banner warn">
         <strong>Nothing is sent from here.</strong> Approving records that this exact text and these exact answers are the
         version you will copy into Upwork yourself. Any change afterwards cancels the approval.
       </p>
       {ok ? <p role="status">{ok}</p> : null}
       {problem ? (
-        <p role="alert" style={{ color: '#a40000' }}>
+        <p role="alert" className="error-text">
           {problem}
         </p>
       ) : null}
 
-      <section id="approval" style={{ margin: '1rem 0' }}>
+      <section id="approval" className="my-5">
         {state.state === 'approved' ? (
-          <p data-approval="approved" role="status" style={banner('#e8f6ea', '#6aa874')}>
+          <p data-approval="approved" role="status" className="banner ok">
             <strong>✓ Approved</strong> by you {when(state.approval.approvedAt)} Mountain time. What is shown below is exactly
             what you approved.
           </p>
         ) : state.state === 'cancelled' ? (
-          <p data-approval="cancelled" role="alert" style={banner('#fdecec', '#d08080')}>
+          <p data-approval="cancelled" role="alert" className="banner error">
             <strong>Your approval is gone.</strong> You approved this proposal {when(state.approval.approvedAt)} Mountain
             time, but {state.why}
             {state.approval.cancelledAt ? ` (${when(state.approval.cancelledAt)} Mountain time)` : ''}. Read it again and
             approve this version if it is the one you will send.
           </p>
         ) : state.state === 'on-hold' ? (
-          <p data-approval="on-hold" role="alert" style={banner('#fdecec', '#d08080')}>
+          <p data-approval="on-hold" role="alert" className="banner error">
             <strong>Your approval is on hold.</strong> The words are the ones you approved{' '}
             {when(state.approval.approvedAt)} Mountain time, but something below now blocks approval. Until it is fixed,
             this proposal is not approved.
           </p>
         ) : (
-          <p data-approval="none" style={muted}>
+          <p data-approval="none" className="muted">
             Not approved yet.
           </p>
         )}
       </section>
 
       {sent ? (
-        <p data-sent="by-dane" role="status" style={banner('#e8f0fb', '#7a9ccc')}>
+        <p data-sent="by-dane" role="status" className="banner info">
           <strong>Sent by Dane</strong> (you said so) {when(sent.confirmedAt)} Mountain time. The app sent nothing.
           {sentThisVersion ? null : ' What you sent was an earlier approved version; the proposal has changed since.'}
           {' '}
@@ -121,18 +125,18 @@ export default async function ReviewPage({
       ) : null}
 
       {toCopy && state.state === 'approved' ? (
-        <section id="send" style={{ margin: '1rem 0', ...box }}>
-          <h2 style={{ marginTop: 0 }}>Send it yourself in Upwork</h2>
-          <p style={muted}>
+        <section id="send" className="my-5 box">
+          <h2 className="flush-top">Send It Yourself in Upwork</h2>
+          <p className="muted">
             Copy the text and each answer, paste them into the proposal on Upwork, send it there, then come back and press
             “I sent it”.
           </p>
           <p>
-            <CopyButton text={toCopy.draft} label="the proposal text" proposal={proposal.id} part="text" />
+            <CopyButton text={toCopy.draft} label="Proposal Text" proposal={proposal.id} part="text" />
           </p>
           {toCopy.answers.map((a, i) => (
             <p key={i}>
-              <CopyButton text={a.answer} label={`answer ${i + 1}`} proposal={proposal.id} part={`answer-${i + 1}`} /> <span style={muted}>({a.question})</span>
+              <CopyButton text={a.answer} label={`Answer ${i + 1}`} proposal={proposal.id} part={`answer-${i + 1}`} /> <span className="muted">({a.question})</span>
             </p>
           ))}
           {sentThisVersion ? null : (
@@ -140,72 +144,72 @@ export default async function ReviewPage({
               <input type="hidden" name="proposal" value={String(proposal.id)} />
               <input type="hidden" name="action" value="sent" />
               <input type="hidden" name="fingerprint" value={state.approval.fingerprint} />
-              <button type="submit">I sent it</button>
+              <button type="submit">I Sent It</button>
             </form>
           )}
         </section>
       ) : null}
 
-      <section id="unresolved" style={{ margin: '1rem 0' }}>
+      <section id="unresolved" className="my-5">
         <h2>Unresolved</h2>
         {block.blocked ? (
-          <div role="alert" style={banner('#fdecec', '#d08080')}>
-            <strong style={{ color: '#a40000' }} data-flag="blocks-approval">
+          <div role="alert" className="banner error">
+            <strong className="error-text" data-flag="blocks-approval">
               ⚑ Blocks approval
             </strong>
-            <ul style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
+            <ul className="list-indent">
               {block.reasons.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
             {block.flags.length > 0 ? (
-              <ol style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
+              <ol className="list-indent">
                 {block.flags.map((f, i) => (
-                  <li key={i} data-claim={f.kind} style={{ marginBottom: '0.5rem' }}>
-                    <strong>{KIND_LABELS[f.kind]}:</strong> “{f.sentence}”<div style={muted}>{f.why}</div>
+                  <li key={i} data-claim={f.kind} className="list-item-gap slim">
+                    <strong>{KIND_LABELS[f.kind]}:</strong> “{f.sentence}”<div className="muted">{f.why}</div>
                   </li>
                 ))}
               </ol>
             ) : null}
-            <p style={{ ...muted, marginBottom: 0 }}>
+            <p className="muted flush-bottom">
               Fix these in the <a href={workspace}>workspace</a>, then come back here to approve.
             </p>
           </div>
         ) : (
-          <p style={muted}>Nothing: the claim check found nothing unproven, and every screening question has an answer.</p>
+          <p className="muted">Nothing: the claim check found nothing unproven, and every screening question has an answer.</p>
         )}
       </section>
 
-      <section id="text" style={{ margin: '1rem 0' }}>
-        <h2>The exact text you would send</h2>
-        <div style={box}>
+      <section id="text" className="my-5">
+        <h2>The Exact Text You Would Send</h2>
+        <div className="box">
           {proposal.draft !== null ? (
-            <pre style={prose} data-review="draft">
+            <pre className="prose" data-review="draft">
               {proposal.draft}
             </pre>
           ) : (
-            <p style={{ color: '#a40000', margin: 0 }}>There is no draft yet.</p>
+            <p className="error-text flush-bottom">There is no draft yet.</p>
           )}
         </div>
       </section>
 
-      <section id="answers" style={{ margin: '1rem 0' }}>
-        <h2>Screening answers</h2>
+      <section id="answers" className="my-5">
+        <h2>Screening Answers</h2>
         {proposal.questions.length === 0 ? (
-          <p style={muted}>This job has no screening questions.</p>
+          <p className="muted">This job has no screening questions.</p>
         ) : (
           <ol>
             {proposal.questions.map((q) => (
-              <li key={q.id} style={{ marginBottom: '0.75rem' }}>
+              <li key={q.id} className="list-item-gap slim">
                 <div>
                   <strong>{q.question}</strong>
                 </div>
                 {unanswered(q) ? (
-                  <strong style={{ color: '#8a5a00' }} data-flag="needs-answer">
+                  <strong className="warn-text" data-flag="needs-answer">
                     ⚑ No answer yet
                   </strong>
                 ) : (
-                  <pre style={prose} data-review="answer">
+                  <pre className="prose" data-review="answer">
                     {q.answer}
                   </pre>
                 )}
@@ -216,14 +220,13 @@ export default async function ReviewPage({
       </section>
 
       {state.state !== 'approved' && !block.blocked ? (
-        <form method="post" action="/api/approvals">
+        <form id="approve-form" method="post" action="/api/approvals">
           <input type="hidden" name="proposal" value={String(proposal.id)} />
           <input type="hidden" name="action" value="approve" />
           <input type="hidden" name="fingerprint" value={fingerprint} />
-          <button type="submit">Approve this exact version</button>
         </form>
       ) : null}
-      <p style={muted}>Version fingerprint: {fingerprint.slice(0, 12)}</p>
+      <p className="muted">Version fingerprint: {fingerprint.slice(0, 12)}</p>
     </main>
   );
 }

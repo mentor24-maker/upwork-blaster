@@ -175,5 +175,5 @@ test('signed out gets nothing (an empty redirect from the gate, an empty 401 fro
 
 test('the home page links to the export', () => {
   const page = readFileSync(join(REPO_DIR, 'app/page.tsx'), 'utf8');
-  assert.match(page, /<a href="\/api\/export">Export my data<\/a>/);
+  assert.match(page, /<a className="tile" href="\/api\/export">\s*<span className="tile-name">Export My Data<\/span>/);
 });

@@ -22,7 +22,7 @@ export type Mode = 'demo' | 'manual';
 export const MODE_FILE_NAME = 'mode.json';
 export const DEMO_BANNER_TEXT = 'DEMO MODE: made-up data, nothing here is real';
 /** The banner's button that empties the demo database and loads the made-up data again (lib/demo.ts). */
-export const RELOAD_LABEL = 'Reload demo data';
+export const RELOAD_LABEL = 'Reload Demo Data';
 
 export function modePath(env: Env = process.env): string {
   return join(dataDir(env), MODE_FILE_NAME);
@@ -58,39 +58,35 @@ export function readMode(value: unknown): Mode | null {
 }
 
 /**
- * The banner every page shows while Demo is on, and the switch (offered only
- * to a signed-in browser; the route refuses anyone else anyway). Built
- * without JSX so the tests can render it directly.
+ * The Demo banner every page shows while Demo is on, and the mode switch
+ * (offered only to a signed-in browser; the route refuses anyone else
+ * anyway). In Manual mode it is only the switch, which the layout puts in the
+ * header; in Demo mode it is the banner, which the layout puts above
+ * everything, the header included. Built without JSX so the tests can render
+ * it directly. Its look is in app/globals.css (`.demo-banner`).
  */
 export function ModeBar({ mode, canSwitch = true }: { mode: Mode; canSwitch?: boolean }): ReactElement | null {
   const other: Mode = mode === 'demo' ? 'manual' : 'demo';
-  const label = other === 'demo' ? 'Switch to Demo mode' : 'Switch back to Manual mode';
+  const label = other === 'demo' ? 'Switch to Demo Mode' : 'Switch Back to Manual Mode';
   const form = createElement(
     'form',
-    { method: 'post', action: '/api/mode', style: { display: 'inline' } },
+    { method: 'post', action: '/api/mode', className: 'inline-form' },
     createElement('input', { type: 'hidden', name: 'mode', value: other }),
     createElement('button', { type: 'submit' }, label),
   );
   if (mode !== 'demo') {
     if (!canSwitch) return null;
-    return createElement('div', { 'data-mode': 'manual', style: { float: 'right', marginRight: '1rem' } }, form);
+    return createElement('div', { 'data-mode': 'manual', className: 'inline-form' }, form);
   }
   return createElement(
     'div',
-    {
-      role: 'status',
-      'data-mode': 'demo',
-      style: {
-        background: '#ffd400', color: '#000', border: '3px solid #000', fontWeight: 700,
-        padding: '0.75rem 1rem', margin: '-2rem -2rem 1.5rem', fontSize: '1.1rem',
-      },
-    },
-    createElement('span', { style: { marginRight: '1rem' } }, DEMO_BANNER_TEXT),
+    { role: 'status', 'data-mode': 'demo', className: 'demo-banner' },
+    createElement('span', null, DEMO_BANNER_TEXT),
     canSwitch ? form : null,
     canSwitch
       ? createElement(
           'form',
-          { method: 'post', action: '/api/demo', style: { display: 'inline', marginLeft: '0.5rem' } },
+          { method: 'post', action: '/api/demo', className: 'inline-form' },
           createElement('button', { type: 'submit' }, RELOAD_LABEL),
         )
       : null,

@@ -2,17 +2,16 @@ import { appDatabase } from '../../lib/app_db.ts';
 import { buildInbox, DECISION_LABELS, getDecision, MAX_REASON, type Card } from '../../lib/inbox.ts';
 import { getJob, type SavedJob } from '../../lib/jobs.ts';
 import { proposalIdsByJob } from '../../lib/draft.ts';
+import { PageTop } from '../page_top.tsx';
 
 // Read on every visit: the cards change with each saved job and each decision.
 export const dynamic = 'force-dynamic';
 
-const UNKNOWN = <em style={{ color: '#666' }}>unknown</em>;
+const UNKNOWN = <em className="muted">unknown</em>;
 const show = (v: string | number | null) => (v === null ? UNKNOWN : String(v));
 const jobType = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t === 'hourly' ? 'Hourly' : UNKNOWN);
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
-const box = { border: '1px solid #ccc', borderRadius: 6, padding: '0.75rem 1rem', margin: '0 0 1rem', maxWidth: '48rem' } as const;
-const muted = { color: '#666', fontSize: '0.9em' } as const;
 
 const ERRORS: Record<string, string> = {
   'bad-decision': 'That button did not say which job or which decision. Nothing was saved.',
@@ -23,11 +22,11 @@ const ERRORS: Record<string, string> = {
 function Buttons({ card }: { card: Card }) {
   const id = String(card.job.id);
   return (
-    <form method="post" action="/api/decisions" style={{ marginTop: '0.5rem' }}>
+    <form method="post" action="/api/decisions" className="mt-3">
       <input type="hidden" name="id" value={id} />
-      <label style={{ display: 'block', marginBottom: '0.25rem' }}>
-        Reason (optional):{' '}
-        <input name="reason" maxLength={MAX_REASON} style={{ width: '24rem', maxWidth: '100%' }} />
+      <label className="field">
+        Reason (Optional):{' '}
+        <input name="reason" maxLength={MAX_REASON} className="reason-input" />
       </label>
       <button type="submit" name="decision" value="pursue">
         Pursue
@@ -47,7 +46,7 @@ function Decision({ card, proposals }: { card: Card; proposals: Map<number, numb
   if (!d) return null;
   const proposal = proposals.get(card.job.id);
   return (
-    <div style={muted}>
+    <div className="muted">
       <strong>{DECISION_LABELS[d.decision]}</strong> since {when(d.createdAt)} Mountain time
       {d.reason ? <> — “{d.reason}”</> : null}
       {proposal !== undefined && d.decision === 'pursue' ? (
@@ -82,8 +81,8 @@ function Title({ job }: { job: SavedJob }) {
 
 function RankedCard({ card, proposals }: { card: Card; proposals: Map<number, number> }) {
   return (
-    <li id={`job-${card.job.id}`} style={box}>
-      <div style={{ fontSize: '1.1em' }}>
+    <li id={`job-${card.job.id}`} className="card">
+      <div className="big-text">
         <strong>
           #{card.rank} · <Title job={card.job} />
         </strong>
@@ -97,10 +96,10 @@ function RankedCard({ card, proposals }: { card: Card; proposals: Map<number, nu
       <div>Biggest unknown: {card.principalUncertainty ?? <em>none</em>}</div>
       <div>Your time it would take: {show(card.humanInvolvement)}</div>
       {card.flags.length > 0 ? (
-        <div style={{ color: '#8a5a00' }}>To check: {card.flags.join('; ')}</div>
+        <div className="warn-text">To check: {card.flags.join('; ')}</div>
       ) : null}
       <details>
-        <summary>Why this score</summary>
+        <summary>Why This Score</summary>
         <ul>
           {card.reasons.map((r) => (
             <li key={r.label}>
@@ -132,20 +131,19 @@ export default async function InboxPage({
 
   return (
     <main>
-      <p>
-        <a href="/">← Home</a>
-      </p>
-      <h1>Inbox</h1>
-      <p style={muted}>
-        Your saved jobs, best fit first. Pursue, Pass or Revisit each one. Passing never changes your preferences.
-      </p>
+      <PageTop
+        title="Inbox"
+        note="Your saved jobs, best fit first."
+        actions={<a href="/jobs/new">Add a Job</a>}
+      />
+      <p>Pursue, Pass or Revisit each one. Passing a job never changes your preferences.</p>
       {done && doneJob ? (
         <p role="status">
           {DECISION_LABELS[done.decision]}: “{doneJob.title}”.
         </p>
       ) : null}
       {problem ? (
-        <p role="alert" style={{ color: '#a40000' }}>
+        <p role="alert" className="error-text">
           {problem}
         </p>
       ) : null}
@@ -159,7 +157,7 @@ export default async function InboxPage({
       {inbox.top.length > 0 ? (
         <section>
           <h2>Top {inbox.top.length}</h2>
-          <ol style={{ listStyle: 'none', padding: 0 }}>
+          <ol className="plain-list">
             {inbox.top.map((c) => (
               <RankedCard key={c.job.id} card={c} proposals={proposals} />
             ))}
@@ -169,8 +167,8 @@ export default async function InboxPage({
 
       {inbox.more.length > 0 ? (
         <section>
-          <h2>More jobs ({inbox.more.length})</h2>
-          <ol style={{ listStyle: 'none', padding: 0 }}>
+          <h2>More Jobs ({inbox.more.length})</h2>
+          <ol className="plain-list">
             {inbox.more.map((c) => (
               <RankedCard key={c.job.id} card={c} proposals={proposals} />
             ))}
@@ -180,16 +178,16 @@ export default async function InboxPage({
 
       {inbox.excluded.length > 0 ? (
         <section id="excluded">
-          <h2>Set aside by your exclusions ({inbox.excluded.length})</h2>
-          <p style={muted}>Not scored and not ranked: each met one of your hard exclusions.</p>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
+          <h2>Set Aside by Your Exclusions ({inbox.excluded.length})</h2>
+          <p className="muted">Not scored and not ranked: each met one of your hard exclusions.</p>
+          <ul className="plain-list">
             {inbox.excluded.map((c) => (
-              <li key={c.job.id} id={`job-${c.job.id}`} style={box}>
+              <li key={c.job.id} id={`job-${c.job.id}`} className="card">
                 <strong>
                   <Title job={c.job} />
                 </strong>
                 {c.exclusions.map((e) => (
-                  <div key={e.rule} style={{ color: '#a40000' }}>
+                  <div key={e.rule} className="error-text">
                     Excluded by “{e.rule}”: {e.evidence}
                   </div>
                 ))}
@@ -202,14 +200,14 @@ export default async function InboxPage({
 
       {inbox.notScored.length > 0 ? (
         <section id="not-scored">
-          <h2>Not scored ({inbox.notScored.length})</h2>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
+          <h2>Not Scored ({inbox.notScored.length})</h2>
+          <ul className="plain-list">
             {inbox.notScored.map((c) => (
-              <li key={c.job.id} id={`job-${c.job.id}`} style={box}>
+              <li key={c.job.id} id={`job-${c.job.id}`} className="card">
                 <strong>
                   <Title job={c.job} />
                 </strong>
-                <div style={{ color: '#a40000' }}>
+                <div className="error-text">
                   {c.job.scoringProblem ? `Scoring it failed (${c.job.scoringProblem}).` : 'It has not been scored yet.'}
                 </div>
                 <Facts job={c.job} />
@@ -223,20 +221,21 @@ export default async function InboxPage({
         <section id="passed">
           <details>
             <summary>
-              <strong>Passed ({inbox.passed.length})</strong>: out of the inbox, kept here
+              <strong>Passed ({inbox.passed.length})</strong>
             </summary>
-            <ul style={{ listStyle: 'none', padding: 0 }}>
+            <p className="muted">Out of the inbox, kept here.</p>
+            <ul className="plain-list">
               {inbox.passed.map((c) => (
-                <li key={c.job.id} id={`job-${c.job.id}`} style={box}>
+                <li key={c.job.id} id={`job-${c.job.id}`} className="card">
                   <strong>
                     <Title job={c.job} />
                   </strong>
-                  {c.score !== null ? <span style={muted}> · fit score {c.score}</span> : null}
+                  {c.score !== null ? <span className="muted"> · fit score {c.score}</span> : null}
                   <Decision card={c} proposals={proposals} />
-                  <form method="post" action="/api/decisions" style={{ marginTop: '0.5rem' }}>
+                  <form method="post" action="/api/decisions" className="mt-3">
                     <input type="hidden" name="id" value={String(c.job.id)} />
                     <button type="submit" name="decision" value="revisit">
-                      Bring back (Revisit)
+                      Bring Back (Revisit)
                     </button>
                   </form>
                 </li>

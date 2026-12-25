@@ -7,18 +7,16 @@ import { getJob, type SavedJob } from '../../../lib/jobs.ts';
 import { getEntry } from '../../../lib/portfolio.ts';
 import { versionCount as countVersions } from '../../../lib/proposalVersions.ts';
 import { latestSent } from '../../../lib/sent.ts';
+import { PageTop } from '../../page_top.tsx';
 
 // Read on every visit: the draft and the answers change.
 export const dynamic = 'force-dynamic';
 
-const UNKNOWN = <em style={{ color: '#666' }}>unknown</em>;
+const UNKNOWN = <em className="muted">unknown</em>;
 const show = (v: string | number | null) => (v === null ? UNKNOWN : String(v));
 const jobType = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t === 'hourly' ? 'Hourly' : UNKNOWN);
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
-const muted = { color: '#666', fontSize: '0.9em' } as const;
-const column = { border: '1px solid #ccc', borderRadius: 6, padding: '0.75rem 1rem', minWidth: 0 } as const;
-const prose = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'inherit', margin: 0 } as const;
 
 const ERRORS: Record<string, string> = {
   'bad-form': 'That form did not say what to save, or what was typed is too long. Nothing was saved.',
@@ -59,28 +57,31 @@ export default async function ProposalPage({
 
   return (
     <main>
-      <p>
-        <a href="/inbox">← Inbox</a>
-      </p>
-      <h1>Proposal workspace</h1>
-      <p role="note" style={{ background: '#fff7e0', border: '1px solid #e0c060', borderRadius: 6, padding: '0.5rem 0.75rem' }}>
+      <PageTop
+        title="Proposal"
+        trail={[{ label: 'Inbox', href: '/inbox' }]}
+        note="Edit the draft and answer the screening questions here."
+        actions={
+          <a href={`/proposals/${proposal.id}/review`}>
+            {approval.state === 'approved' ? 'Copy It and Mark It Sent' : 'Final Review and Approval'}
+          </a>
+        }
+      />
+      <p role="note" className="banner warn">
         <strong>A draft only.</strong> Nothing has been sent to Upwork or anywhere else. The app never sends a proposal: you
         copy it into Upwork yourself.
       </p>
       {done ? <p role="status">{done}</p> : null}
       <p id="approval-state" data-approval={approval.state}>
         {approval.state === 'approved' ? (
-          <strong style={{ color: '#2a6a34' }}>✓ Approved by you {when(approval.approval.approvedAt)} Mountain time.</strong>
+          <strong className="ok-text">✓ Approved by you {when(approval.approval.approvedAt)} Mountain time.</strong>
         ) : approval.state === 'cancelled' ? (
-          <strong style={{ color: '#a40000' }}>Your approval is gone: {approval.why}.</strong>
+          <strong className="error-text">Your approval is gone: {approval.why}.</strong>
         ) : approval.state === 'on-hold' ? (
-          <strong style={{ color: '#a40000' }}>Your approval is on hold: something now blocks it.</strong>
+          <strong className="error-text">Your approval is on hold: something now blocks it.</strong>
         ) : (
-          <span style={muted}>Not approved yet.</span>
+          <span className="muted">Not approved yet.</span>
         )}{' '}
-        <a href={`/proposals/${proposal.id}/review`}>
-          {approval.state === 'approved' ? 'Copy it and mark it sent →' : 'Final review and approval →'}
-        </a>
       </p>
       {sent ? (
         <p data-sent="by-dane">
@@ -89,18 +90,18 @@ export default async function ProposalPage({
       ) : null}
       <p>
         <a id="version-history" href={`/proposals/${proposal.id}/versions`}>
-          Version history ({versionCount})
+          Version History ({versionCount})
         </a>
       </p>
       {problem ? (
-        <p role="alert" style={{ color: '#a40000' }}>
+        <p role="alert" className="error-text">
           {problem}
         </p>
       ) : null}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(22rem, 1fr))', gap: '1rem' }}>
-        <section id="job" style={column}>
-          <h2 style={{ marginTop: 0 }}>The job</h2>
+      <div className="two-columns">
+        <section id="job" className="column">
+          <h2 className="card-title">The Job</h2>
           <p>
             <strong>
               <a href={job.url} target="_blank" rel="noreferrer noopener">
@@ -114,34 +115,34 @@ export default async function ProposalPage({
           </div>
           <div>Client: {show(job.client)}</div>
           <hr />
-          <pre style={prose}>{job.description}</pre>
+          <pre className="prose">{job.description}</pre>
         </section>
 
-        <section id="draft" style={column}>
-          <h2 style={{ marginTop: 0 }}>The draft</h2>
+        <section id="draft" className="column">
+          <h2 className="card-title">The Draft</h2>
           {proposal.draft !== null ? (
             <>
               {flags.length > 0 ? (
                 <div
                   id="claim-flags"
                   role="alert"
-                  style={{ background: '#fdecec', border: '1px solid #d08080', borderRadius: 6, padding: '0.5rem 0.75rem', marginBottom: '0.75rem' }}
+                  className="banner error list-item-gap"
                 >
-                  <strong style={{ color: '#a40000' }} data-flag="blocks-approval">
+                  <strong className="error-text" data-flag="blocks-approval">
                     ⚑ Blocks approval: {flags.length} claim{flags.length === 1 ? '' : 's'} you cannot back up yet
                   </strong>
-                  <ol style={{ margin: '0.5rem 0 0', paddingLeft: '1.25rem' }}>
+                  <ol className="list-indent">
                     {flags.map((f, i) => (
-                      <li key={i} data-claim={f.kind} style={{ marginBottom: '0.5rem' }}>
+                      <li key={i} data-claim={f.kind} className="list-item-gap slim">
                         <strong>{KIND_LABELS[f.kind]}:</strong> “{f.sentence}”
-                        <div style={muted}>{f.why}</div>
+                        <div className="muted">{f.why}</div>
                       </li>
                     ))}
                   </ol>
-                  <p style={{ ...muted, marginBottom: 0 }}>Fix the sentence and save; the flag clears when the claim can be backed up.</p>
+                  <p className="muted flush-bottom">Fix the sentence and save; the flag clears when the claim can be backed up.</p>
                 </div>
               ) : (
-                <p id="claim-flags" role="status" style={muted}>
+                <p id="claim-flags" role="status" className="muted">
                   Claim check: nothing unproven found (unfinished work shown as delivered, unapproved work, or a number with no
                   source).
                 </p>
@@ -151,17 +152,17 @@ export default async function ProposalPage({
                 <input type="hidden" name="action" value="edit-draft" />
                 <textarea
                   name="draft"
-                  aria-label="Draft proposal"
+                  aria-label="Draft Proposal"
                   rows={16}
                   required
                   maxLength={MAX_DRAFT}
                   defaultValue={proposal.draft}
-                  style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }}
+                  className="fill-width inherit-font"
                 />
-                <button type="submit">Save draft</button>
+                <button type="submit">Save Draft</button>
               </form>
               <hr />
-              <p style={muted}>
+              <p className="muted">
                 {proposal.editedAt ? `Edited by you ${when(proposal.editedAt)} Mountain time. ` : null}
                 {proposal.editedAt ? 'First written' : 'Written'} by the AI{' '}
                 {proposal.draftedAt ? `${when(proposal.draftedAt)} Mountain time` : null}, from the job and only your
@@ -171,35 +172,35 @@ export default async function ProposalPage({
             </>
           ) : (
             <>
-              <p style={{ color: '#a40000' }}>
+              <p className="error-text">
                 No draft yet{proposal.draftProblem ? `: ${proposal.draftProblem}` : '.'}
               </p>
               <form method="post" action="/api/proposals">
                 <input type="hidden" name="proposal" value={String(proposal.id)} />
                 <input type="hidden" name="action" value="retry-draft" />
-                <button type="submit">Write the draft again</button>
+                <button type="submit">Write the Draft Again</button>
               </form>
             </>
           )}
         </section>
       </div>
 
-      <section id="questions" style={{ marginTop: '1.5rem', maxWidth: '48rem' }}>
-        <h2>Screening questions</h2>
+      <section id="questions" className="mt-6 narrow">
+        <h2>Screening Questions</h2>
         {proposal.questions.length === 0 ? (
-          <p style={muted}>None found in the post. If the job asks any, add them below.</p>
+          <p className="muted">None found in the post. If the job asks any, add them below.</p>
         ) : (
-          <p style={open > 0 ? { color: '#8a5a00' } : muted}>
+          <p className={open > 0 ? 'warn-text' : 'muted'}>
             {open > 0 ? `${open} of ${proposal.questions.length} still need an answer.` : 'Every question has an answer.'}
           </p>
         )}
         <ol>
           {proposal.questions.map((q) => (
-            <li key={q.id} id={`q-${q.id}`} style={{ marginBottom: '1rem' }}>
+            <li key={q.id} id={`q-${q.id}`} className="list-item-gap">
               <div>
                 {q.question}{' '}
                 {unanswered(q) ? (
-                  <strong style={{ color: '#8a5a00' }} data-flag="needs-answer">
+                  <strong className="warn-text" data-flag="needs-answer">
                     ⚑ Needs an answer
                   </strong>
                 ) : null}
@@ -213,9 +214,9 @@ export default async function ProposalPage({
                   rows={3}
                   maxLength={MAX_ANSWER}
                   defaultValue={q.answer ?? ''}
-                  style={{ width: '100%', boxSizing: 'border-box' }}
+                  className="fill-width"
                 />
-                <button type="submit">Save answer</button>
+                <button type="submit">Save Answer</button>
               </form>
             </li>
           ))}
@@ -224,8 +225,8 @@ export default async function ProposalPage({
           <input type="hidden" name="proposal" value={String(proposal.id)} />
           <input type="hidden" name="action" value="add-question" />
           <label>
-            Add a question the job asks:{' '}
-            <input name="question" maxLength={MAX_QUESTION} style={{ width: '28rem', maxWidth: '100%' }} />
+            Add a Question the Job Asks:{' '}
+            <input name="question" maxLength={MAX_QUESTION} className="question-input" />
           </label>{' '}
           <button type="submit">Add</button>
         </form>

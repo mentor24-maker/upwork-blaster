@@ -27,7 +27,7 @@ export function WeightsTotal({ names }: { names: string[] }) {
   }, [names]);
 
   return (
-    <p ref={ref} aria-live="polite" style={{ fontWeight: 'bold', color: total === null || total === 100 ? undefined : '#a40000' }}>
+    <p ref={ref} aria-live="polite" className={total === null || total === 100 ? 'total-line' : 'total-line error-text'}>
       {total === null ? null : total === 100 ? 'Total: 100' : `Total: ${total} (must be 100)`}
     </p>
   );
