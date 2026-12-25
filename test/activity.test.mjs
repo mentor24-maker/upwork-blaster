@@ -260,7 +260,7 @@ test('the copy note is refused signed out, on a bad form and on a proposal not a
 
 test('the Activity page is linked from the home page and shows the lines lib/activity.ts words', () => {
   const home = readFileSync(join(REPO_DIR, 'app/page.tsx'), 'utf8');
-  assert.match(home, /<a href="\/activity">Activity<\/a>/);
+  assert.match(home, /<a className="tile" href="\/activity">\s*<span className="tile-name">Activity<\/span>/);
   const page = readFileSync(join(REPO_DIR, 'app/activity/page.tsx'), 'utf8');
   assert.match(page, /activityLines\(db\)/);
   assert.match(page, /Mountain time/);

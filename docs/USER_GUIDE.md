@@ -97,7 +97,7 @@ A second launchd job copies that file every night at 3:15 a.m. into
 To make a copy right now, by hand: `./scripts/run_db_backup.sh`.
 
 You can also download all your data yourself from the home page, with
-**Export my data** (see below).
+**Export My Data** (see below).
 
 ### Where the logs are
 
@@ -115,8 +115,8 @@ No secret is ever written to either one.
 ## Part 2: Using it
 
 The order you will usually go in: sign in, set your **Preferences** and
-**Portfolio** once, then for each job: **Add a job** → **Inbox** →
-**Proposal workspace** → **Final review** → copy and **I sent it** →
+**Portfolio** once, then for each job: **Add a Job** → **Inbox** →
+**Proposal** → **Final Review** → copy and **I Sent It** →
 **Pipeline**.
 
 Every time the app shows is in Mountain time.
@@ -124,7 +124,7 @@ Every time the app shows is in Mountain time.
 ### Sign in
 
 Every page asks for the password first. Type it in **Password** and press
-**Sign in**. Your browser stays signed in until you press **Sign out**
+**Sign In**. Your browser stays signed in until you press **Sign Out**
 (top right of every page) or the password is changed.
 
 What you might see:
@@ -135,9 +135,17 @@ What you might see:
 
 ### The home page
 
-A list of links to every screen: **Inbox**, **Saved jobs**, **Add a job**,
-**Pipeline**, **Preferences**, **Portfolio**, **Activity** and **Export my
-data**.
+A compact grid of tiles, one for every screen: **Inbox**, **Saved Jobs**,
+**Add a Job**, **Pipeline**, **Preferences**, **Portfolio**, **Activity** and
+**Export My Data**.
+
+Every other screen has the same **header** along the top: the app's name
+(a link back to Home), a link to each of the six main screens with the open
+one marked, the **Switch to Demo Mode** button and **Sign Out**. Under it is
+one **title row**: the screen's plain name, with its main button at the
+right. A screen inside another (**New Job**, a proposal and its **Final
+Review** and **Version History**) shows a small trail above the title, such
+as *Inbox › Proposal*, that takes you back up.
 
 At the bottom is the **AI spend line**, for example
 *AI spend so far: $0.42 across 18 calls.* It is the total the app has spent
@@ -152,19 +160,19 @@ jobs the way you would.
 
 **What to do:** fill in the four boxes, one item per line:
 
-- **Search themes**: the kinds of work you want.
-- **Technology you work in**: e.g. Next.js. A job that needs these scores
+- **Search Themes**: the kinds of work you want.
+- **Technology You Work In**: e.g. Next.js. A job that needs these scores
   better.
-- **Technology you do not take**: a job that *requires* one of these is
+- **Technology You Do Not Take**: a job that *requires* one of these is
   excluded.
-- **Hard exclusions**: one rule per line, e.g. "The post forbids AI tools".
+- **Hard Exclusions**: one rule per line, e.g. "The post forbids AI tools".
   A job that meets one is set aside, not scored.
 
-Then set the five **Ranking weights**, how much each part counts toward a
+Then set the five **Ranking Weights**, how much each part counts toward a
 job's score. They must add up to 100; the **Total** under them turns red
 until they do.
 
-Press **Save as a new version**.
+Press **Save as a New Version**.
 
 **What you should see:** *Saved as version N.* and, at the top,
 *In force: version N*. Each save is a new version, kept in the **Versions**
@@ -187,34 +195,34 @@ The AI cites only what is here, and only entries you have ticked
 - **Links**: one web address per line.
 - **Approved for use**: tick it when you are happy for proposals to cite it.
 
-Press **Add to portfolio**.
+Press **Add to Portfolio**.
 
 **What you should see:** *Saved "<project>".* and the entry in the list,
 with its status and *Approved for use* or *Not approved* beside it. To
-change one, open **Edit** under it and press **Save changes**. To delete
-one, tick **Yes, remove this entry for good** and press **Remove**.
+change one, open **Edit** under it and press **Save Changes**. To delete
+one, tick **Yes, Remove This Entry for Good** and press **Remove**.
 
 ### Add a job
 
 **What it is for:** bringing in a job you found on Upwork. The app does not
 search Upwork; you copy the job in yourself.
 
-**What to do:** from the home page or **Saved jobs**, click **Add a job**.
-On the **New job** screen, fill in the three required boxes:
+**What to do:** from the home page or **Saved Jobs**, click **Add a Job**.
+On the **New Job** screen, fill in the three required boxes:
 
-- **Link to the job on Upwork (required)**: the job page's address.
-- **Title (required)**
-- **The post's text (required)**: paste the whole description.
+- **Link to the Job on Upwork (Required)**: the job page's address.
+- **Title (Required)**
+- **The Post’s Text (Required)**: paste the whole description.
 
-You may leave **Budget or rate**, **Job type**, **Posted**, **About the
+You may leave **Budget or Rate**, **Job Type**, **Posted**, **About the
 client** and **Connects to apply** blank. When you save, the AI reads them
 out of the post's text. Anything the post does not say stays *unknown*,
 rather than being guessed, and anything you typed yourself is never
 replaced.
 
-Press **Save job**.
+Press **Save Job**.
 
-**What you should see:** the **Saved jobs** screen, with *Saved "<title>".*
+**What you should see:** the **Saved Jobs** screen, with *Saved "<title>".*
 at the top. Saving the same link twice is refused, with a link to the job
 you already saved.
 
@@ -233,7 +241,7 @@ Click a title to open the job on Upwork. To act on jobs, go to the
 
 **What it is for:** deciding which jobs to chase. Your saved jobs are shown
 as ranked cards, best fit first, with the **Top 5** at the top and the rest
-under **More jobs**.
+under **More Jobs**.
 
 **What each card shows:**
 
@@ -243,34 +251,34 @@ under **More jobs**.
 - **Best portfolio evidence**: which of your approved projects fits best;
 - **Biggest unknown** and **Your time it would take**;
 - **To check**: anything worth a second look;
-- **Why this score**: open it to see each weight, its score and the evidence
+- **Why This Score**: open it to see each weight, its score and the evidence
   behind it. A part with nothing known is scored in the middle, not
   guessed.
 
 **What to do:** optionally type a **Reason**, then press one of:
 
-- **Pursue**: you want this job. The app opens its proposal workspace with
+- **Pursue**: you want this job. The app opens its Proposal screen with
   a first draft. Nothing is sent anywhere.
 - **Pass**: not for you. It moves into the **Passed** list at the bottom
-  (open it to see them). **Bring back (Revisit)** returns one to the inbox.
+  (open it to see them). **Bring Back (Revisit)** returns one to the inbox.
   Passing never changes your preferences.
 - **Revisit**: not now, maybe later.
 
-Further down are **Set aside by your exclusions** (jobs that met one of your
-hard exclusions, with the rule and the evidence) and **Not scored** (jobs
+Further down are **Set Aside by Your Exclusions** (jobs that met one of your
+hard exclusions, with the rule and the evidence) and **Not Scored** (jobs
 the AI has not scored, with the reason).
 
 **What you should see:** after Pass or Revisit, a line like
-*Passed: "<title>".* After Pursue, the proposal workspace. A pursued card
-afterwards says *Pursuing since …* with **Open its proposal workspace**.
+*Passed: "<title>".* After Pursue, the Proposal screen. A pursued card
+afterwards says *Pursuing since …* (the decision's name, then the time) with **Open its proposal workspace**.
 
-### The proposal workspace
+### Proposal
 
 **What it is for:** shaping the draft. The screen says it plainly at the
 top: *A draft only. Nothing has been sent to Upwork or anywhere else.*
 
-**What you see:** **The job** on one side (its facts and full text) and
-**The draft** on the other, written by the AI from the job and only your
+**What you see:** **The Job** on one side (its facts and full text) and
+**The Draft** on the other, written by the AI from the job and only your
 portfolio entries approved for use.
 
 Above the draft is the **claim check**. It looks for three things you could
@@ -281,30 +289,30 @@ save; the flag clears when the claim can be backed up.
 
 **What to do:**
 
-- Edit the draft in the box and press **Save draft**.
-- Under **Screening questions**, answer each question the job asks and press
-  **Save answer**. An unanswered one shows **⚑ Needs an answer**. If the
+- Edit the draft in the box and press **Save Draft**.
+- Under **Screening Questions**, answer each question the job asks and press
+  **Save Answer**. An unanswered one shows **⚑ Needs an answer**. If the
   post asks a question the AI missed, type it in **Add a question the job
   asks** and press **Add**.
 - If the AI could not write a draft, the screen says *No draft yet* and why;
-  press **Write the draft again**.
-- When it reads right, click **Final review and approval →**.
+  press **Write the Draft Again**.
+- When it reads right, click **Final Review and Approval**.
 
 Every saved change to the draft or an answer is kept as a numbered copy
 behind the scenes, so nothing you wrote is lost.
 
-### Final review and approval
+### Final Review
 
 **What it is for:** looking one last time at exactly what you would send,
 and approving that exact version.
 
 **What you see:** **Unresolved** (anything that still blocks approval: a
 claim the check flagged, or a screening question with no answer), **The
-exact text you would send**, and every **Screening answer**.
+Exact Text You Would Send**, and every **Screening Answer**.
 
 **What to do:** if something blocks approval, follow the link back to the
-**workspace**, fix it, and come back. When nothing blocks it, press
-**Approve this exact version**.
+**Proposal** screen, fix it, and come back. When nothing blocks it, press
+**Approve This Exact Version**.
 
 **What you should see:** *Approved. This exact version is the one you will
 send.* and a green **✓ Approved** line.
@@ -314,22 +322,22 @@ answer afterwards, the approval is cancelled (*Your approval is gone*) and
 you approve again. Only your own signed-in click can approve; the AI never
 can.
 
-### Copy it, send it in Upwork, and press "I sent it"
+### Copy it, send it in Upwork, and press "I Sent It"
 
-Once approved, the review screen shows **Send it yourself in Upwork**:
+Once approved, the review screen shows **Send It Yourself in Upwork**:
 
-1. Press **Copy the proposal text** and paste it into the proposal on
-   Upwork. Each screening answer has its own button, **Copy answer 1**,
-   **Copy answer 2** and so on. Each says *Copied.* when it worked; if the
+1. Press **Copy Proposal Text** and paste it into the proposal on
+   Upwork. Each screening answer has its own button, **Copy Answer 1**,
+   **Copy Answer 2** and so on. Each says *Copied.* when it worked; if the
    browser would not let it copy, it says so, and you select the text on the
    screen and copy it by hand.
 2. Send the proposal **in Upwork**, yourself.
-3. Come back and press **I sent it**.
+3. Come back and press **I Sent It**.
 
 **What you should see:** *Marked as sent by you. The app sent nothing; this
 records your word that you sent it in Upwork.* and a blue **Sent by Dane**
-line with **Track it on the Pipeline**. From the workspace, the same link
-now reads **Copy it and mark it sent →**.
+line with **Track it on the Pipeline**. From the Proposal screen, the same link
+now reads **Copy It and Mark It Sent**.
 
 ### Pipeline
 
@@ -344,11 +352,11 @@ some **Estimated** ones).
 
 **What to do on a card:**
 
-- Pick a column in **Move to** and press **Move** when the client replies,
+- Pick a column in **Move To** and press **Move** when the client replies,
   interviews you, hires you or goes quiet.
-- Type a reminder in **Next action** (e.g. "Reply to their question by
-  Friday") and press **Save next action**.
-- Type in **Add a note** and press **Add note** to keep a dated note.
+- Type a reminder in **Next Action** (e.g. "Reply to their question by
+  Friday") and press **Save Next Action**.
+- Type in **Add a Note** and press **Add Note** to keep a dated note.
 
 **What you should see:** *Moved.*, *Next action saved.* or *Note added.* on
 that card.
@@ -373,7 +381,7 @@ secret is in it.
 These are the app's hard rules, from `docs/DEVELOPMENT_PLAN.md`:
 
 - **It never sends anything to Upwork for you.** You copy the proposal in
-  and send it yourself. "I sent it" only records your word.
+  and send it yourself. "I Sent It" only records your word.
 - **No scraping, no browser bots, no borrowed Upwork sign-ins.** You bring
   every job in by hand.
 - **You pick the jobs.** Pursuing a job only allows a draft.
@@ -402,13 +410,13 @@ These are the app's hard rules, from `docs/DEVELOPMENT_PLAN.md`:
   been restarted since; restart it.
 
 **The AI step fails** (a red line on a saved job, a job under **Not
-scored**, or *No draft yet* in the workspace).
+scored**, or *No draft yet* on the Proposal screen).
 
 - The red line says why. *the AI is not set up yet: no ANTHROPIC_API_KEY is
   set* means the key is missing: add it in Doppler and restart the app.
 - *Claude did not answer* or *Claude refused the request* is usually a
   short outage or a problem with the Anthropic account (for example, credit
-  ran out). Try again a little later; in the workspace, press **Write the
+  ran out). Try again a little later; on the Proposal screen, press **Write the
   draft again**.
 - The job itself is always saved; only the AI's part is missing.
 

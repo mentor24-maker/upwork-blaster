@@ -9,19 +9,18 @@ import {
   WEIGHT_LABELS,
   type ListKey,
 } from '../../lib/preferences.ts';
+import { PageTop } from '../page_top.tsx';
 import { WeightsTotal } from './weights_total.tsx';
 
-const field = { display: 'block', marginBottom: '1rem' } as const;
-const input = { display: 'block', width: '100%', maxWidth: '40rem', marginTop: '0.25rem' } as const;
 const savedAt = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
 
 const LISTS: Record<ListKey, { label: string; hint: string }> = {
-  themes: { label: 'Search themes', hint: 'The kinds of work you want, one per line.' },
-  requiredTech: { label: 'Technology you work in', hint: 'One per line, e.g. Next.js. A job that needs these is a better fit.' },
-  unsupportedTech: { label: 'Technology you do not take', hint: 'One per line. A job that requires one of these is excluded.' },
+  themes: { label: 'Search Themes', hint: 'The kinds of work you want, one per line.' },
+  requiredTech: { label: 'Technology You Work In', hint: 'One per line, e.g. Next.js. A job that needs these is a better fit.' },
+  unsupportedTech: { label: 'Technology You Do Not Take', hint: 'One per line. A job that requires one of these is excluded.' },
   exclusions: {
-    label: 'Hard exclusions',
+    label: 'Hard Exclusions',
     hint: 'One rule per line, e.g. "The post forbids AI tools". A job that meets one is set aside, not scored.',
   },
 };
@@ -40,10 +39,15 @@ export default async function PreferencesPage({
 
   return (
     <main>
-      <p>
-        <a href="/">← Home</a>
-      </p>
-      <h1>Preferences</h1>
+      <PageTop
+        title="Preferences"
+        note="What you want, and how jobs are ranked; each save is a new version."
+        actions={
+          <button type="submit" form="preferences-form">
+            Save as a New Version
+          </button>
+        }
+      />
       <p>
         {current ? (
           <>
@@ -52,31 +56,31 @@ export default async function PreferencesPage({
         ) : (
           <>Nothing saved yet. The form starts from the plan’s suggested themes and weights.</>
         )}{' '}
-        Each save is a new version, so a score can always say which preferences it used.
+        A score can always say which preferences it used.
       </p>
       {justSaved ? <p role="status">Saved as version {justSaved.version}.</p> : null}
       {message ? (
-        <p role="alert" style={{ color: '#a40000' }}>
+        <p role="alert" className="error-text">
           {message}
         </p>
       ) : null}
 
-      <form method="post" action="/api/preferences">
+      <form id="preferences-form" method="post" action="/api/preferences">
         {LIST_KEYS.map((key) => (
-          <label key={key} style={field}>
+          <label key={key} className="field">
             {LISTS[key].label}
-            <span style={{ display: 'block', color: '#666', fontSize: '0.9em' }}>{LISTS[key].hint}</span>
-            <textarea style={input} name={key} rows={6} defaultValue={settings[key].join('\n')} />
+            <span className="field-hint">{LISTS[key].hint}</span>
+            <textarea className="input" name={key} rows={6} defaultValue={settings[key].join('\n')} />
           </label>
         ))}
 
-        <fieldset style={{ maxWidth: '40rem', marginBottom: '1rem' }}>
-          <legend>Ranking weights (they must add up to 100)</legend>
+        <fieldset className="fieldset-narrow">
+          <legend>Ranking Weights (They Must Total 100)</legend>
           {WEIGHT_KEYS.map((key) => (
-            <label key={key} style={field}>
+            <label key={key} className="field">
               {WEIGHT_LABELS[key]}
               <input
-                style={{ ...input, width: '6rem' }}
+                className="input number"
                 type="number"
                 name={`weight_${key}`}
                 min={0}
@@ -89,19 +93,18 @@ export default async function PreferencesPage({
           ))}
           <WeightsTotal names={WEIGHT_KEYS.map((k) => `weight_${k}`)} />
         </fieldset>
-        <p style={{ color: '#666', fontSize: '0.9em' }}>Each line can be up to {MAX_ITEM_LENGTH} characters.</p>
-        <button type="submit">Save as a new version</button>
+        <p className="muted">Each line can be up to {MAX_ITEM_LENGTH} characters.</p>
       </form>
 
       {versions.length > 0 ? (
         <>
           <h2>Versions</h2>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
+          <ul className="plain-list">
             {versions.map((v) => (
-              <li key={v.version} id={`version-${v.version}`} style={{ borderTop: '1px solid #ddd', padding: '0.5rem 0' }}>
+              <li key={v.version} id={`version-${v.version}`} className="row-item slim">
                 <strong>Version {v.version}</strong>
                 {v === current ? ' (in force)' : ''} · saved {savedAt(v.createdAt)} Mountain time
-                <div style={{ color: '#666', fontSize: '0.9em' }}>
+                <div className="muted">
                   Weights {WEIGHT_KEYS.map((k) => v.settings.weights[k]).join(' / ')} · {v.settings.themes.length} theme(s) ·{' '}
                   {v.settings.exclusions.length} exclusion(s)
                 </div>

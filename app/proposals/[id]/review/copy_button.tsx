@@ -54,7 +54,7 @@ export function CopyButton({ text, label, proposal, part }: { text: string; labe
       <button type="button" data-copy={label} onClick={onClick}>
         Copy {label}
       </button>{' '}
-      <span aria-live="polite" style={{ color: said === 'failed' ? '#a40000' : '#2a6a34', fontSize: '0.9em' }}>
+      <span aria-live="polite" className={said === 'failed' ? 'muted error-text' : 'muted ok-text'}>
         {said === 'copied' ? 'Copied.' : said === 'failed' ? 'Could not copy: select the text below and copy it by hand.' : ''}
       </span>
     </span>

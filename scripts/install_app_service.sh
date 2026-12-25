@@ -42,10 +42,11 @@ render_plist() {
       "$REPO/scripts/app_service.plist.template"
 }
 
-# The home page sends a visitor who is not signed in on to /sign-in, which
-# carries the same heading, so the check follows that redirect (-L).
+# The home page sends a visitor who is not signed in on to /sign-in, so the
+# check follows that redirect (-L). Every page carries the same <title> (set in
+# app/layout.tsx), which does not change when a screen's heading does.
 answers() {
-  curl -sL --max-time 5 "$URL" 2>/dev/null | grep -q '<h1>Upwork Blaster</h1>'
+  curl -sL --max-time 5 "$URL" 2>/dev/null | grep -q '<title>Upwork Blaster</title>'
 }
 
 status() {

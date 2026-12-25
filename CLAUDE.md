@@ -54,3 +54,10 @@ project; never mixed.
 `npm run clickup` and `npm run doctor` run Spirality's own ticket door from
 Spirality's folder (`scripts/spirality.mjs`). `loop/` holds only a copy of
 Spirality's settings reader and is never edited here (`loop/README.md`).
+
+## How the screens look
+
+Upwork Blaster's screens follow the Alphire UX rulebook; `docs/ALPHIRE_UX.md`
+says where the shared values live (`app/globals.css`), how to take newer ones,
+and the exceptions. No screen types a colour or carries a `style=`: it uses a
+class from that stylesheet, and `test/alphire_ux.test.mjs` fails when one does.

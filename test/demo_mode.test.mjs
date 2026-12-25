@@ -144,7 +144,8 @@ test('in Demo mode the banner shows on the page; in Manual mode there is no bann
 
   // The layout, which every page renders inside, draws the bar with the mode in force.
   const layout = readFileSync(join(repo, 'app/layout.tsx'), 'utf8');
-  assert.match(layout, /<ModeBar mode=\{currentMode\(\)\}/);
+  assert.match(layout, /const mode = currentMode\(\)/);
+  assert.match(layout, /<ModeBar mode=\{mode\} canSwitch=\{isIn\} \/>/);
 });
 
 test('the switch is refused without signing in', () => {
