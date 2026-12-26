@@ -956,16 +956,16 @@ main [id] {
 }
 
 .data-table td:first-child {
-  min-width: 10rem;
+  min-width: 8.5rem;
 }
 
 /* Long prose and link columns keep a readable width; the table's own frame scrolls instead (Alphire UX 8.4). */
 .data-table td.col-features {
-  min-width: 8rem;
+  min-width: 6rem;
 }
 
 .data-table td.col-links {
-  min-width: 7rem;
+  min-width: 6rem;
 }
 
 .data-table td p,
@@ -984,6 +984,8 @@ main [id] {
   background: var(--table-head-bg);
   color: var(--table-head-ink);
   font-weight: 700;
+  /* A heading breaks between words, never inside one (Alphire UX 7.6). */
+  overflow-wrap: normal;
 }
 
 .data-table .tag,
@@ -1003,6 +1005,16 @@ main [id] {
   padding-top: 0;
 }
 
+/* An open edit form takes the width of the screen, not of the table behind it, so a phone never has to scroll inside the frame to reach a box (UB-41). */
+.data-table .row-more details {
+  position: sticky;
+  left: var(--table-cell-pad-x);
+  box-sizing: border-box;
+  max-width: calc(100vw - 5.5rem);
+  /* The form's boxes are a fixed width; they must not make the table's columns wider (they did, by 45 pixels at 1024). */
+  contain: inline-size;
+}
+
 .sort-btn {
   display: inline-flex;
   align-items: center;
@@ -1015,6 +1027,10 @@ main [id] {
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+}
+
+.sort-btn svg {
+  flex: 0 0 auto;
 }
 
 .sort-btn:focus-visible {
@@ -1032,7 +1048,7 @@ main [id] {
   height: var(--icon-btn-size-sm);
   padding: 0;
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-sm);
   background: var(--bg-input);
   color: var(--ink-primary);
   cursor: pointer;

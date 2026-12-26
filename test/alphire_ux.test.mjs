@@ -492,3 +492,22 @@ test('docs/ALPHIRE_UX.md has a row for every rule of sections 1 to 10, each with
     if (/^\d+\.\d+$/.test(m[1]) && m[0].split('|').length === 5) assert.ok(m[3].trim().length > 10, `${m[1]} says nothing about what checks it`);
   }
 });
+
+test('table headings break only between words, sort arrows keep their size, and icon buttons use the small corner (Alphire UX 7.6, 3.8)', () => {
+  const css = read('app/globals.css');
+  const rule = (selector) => {
+    const m = css.match(new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'm'));
+    assert.ok(m, `no rule for ${selector}`);
+    return m[1];
+  };
+  assert.match(rule('.data-table th'), /overflow-wrap:\s*normal/, 'a heading must not break inside a word');
+  assert.match(rule('.sort-btn svg'), /flex:\s*0 0 auto/, 'a sort arrow must not shrink');
+  assert.match(rule('.icon-btn'), /border-radius:\s*var\(--radius-sm\)/, 'an icon button uses the 4px corner');
+});
+
+test('an open edit form does not widen the table behind it, and fits a narrow screen (UB-41)', () => {
+  const rule = read('app/globals.css').match(/^\.data-table \.row-more details\s*\{([^}]*)\}/m);
+  assert.ok(rule, 'no rule for the open form');
+  assert.match(rule[1], /contain:\s*inline-size/);
+  assert.match(rule[1], /max-width:\s*calc\(100vw/);
+});

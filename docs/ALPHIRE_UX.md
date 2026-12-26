@@ -91,7 +91,7 @@ in the table that follows this one.
 | 3.8, 3.10, 10.1 Row actions are Lucide icons | Met: stroke width 1, each with an `aria-label`: open the Upwork post, show or hide a row's details or edit form, open what an Activity line is about, Remove (the same dialog as before) |
 | 8.5 Long text opens under its row | Met: `<details>` in a second row under the entry; Portfolio's Edit form opens the same way, and still opens by itself after a failed save |
 | Inbox and Pipeline | Stay cards in the shared card style (a ranked list and columns, not a growing table) |
-| 6.10 Label wrapping setting | Not built: the forms use the default, Up to Two Lines, by letting a label wrap between words |
+| 6.10 Label wrapping setting | Not built. Forms let a label wrap between words. Exception for table headings: at 1024 wide, "Saved (Mountain Time)" and "Last Saved (Mountain Time)" take three lines, because a heading never breaks inside a word (7.6) and the table must fit its frame. Measured in a browser on made-up data |
 
 ## Rule by rule: sections 1 to 10
 
@@ -116,7 +116,7 @@ UB-41 walked every screen in a real browser at 1440 and 1024 pixels wide (sign-i
 | 3.5 | Met | Disabled is a colour; a test fails if a button rule uses `opacity`. `test/alphire_ux.test.mjs` |
 | 3.6 | Met | `.btn:focus-visible`, `test/alphire_ux.test.mjs` |
 | 3.7 | Met | One blue button, in the title row, `test/alphire_ux.test.mjs` |
-| 3.8 | Met | Icon buttons carry an `aria-label`; `test/alphire_ux.test.mjs`, `test/alphire_tables.test.mjs` |
+| 3.8 | Met | Icon buttons are squares with the 4px corner (`--radius-sm`) and carry an `aria-label`; `test/alphire_ux.test.mjs`, `test/alphire_tables.test.mjs` |
 | 3.9 | Not applicable | No dialog offers a choice; its only action is Remove (red) |
 | 3.10 | Met | Row actions are icons, `test/alphire_tables.test.mjs` |
 | 3.11 | Met | `icon-btn` and `sort-btn` are listed with reasons in `test/alphire_ux.test.mjs` |
@@ -136,13 +136,13 @@ UB-41 walked every screen in a real browser at 1440 and 1024 pixels wide (sign-i
 | 6.7 | Met | Checkbox first in its label, `test/alphire_ux.test.mjs` |
 | 6.8 | Met | No label holds a button or two boxes, `test/alphire_ux.test.mjs` |
 | 6.9 | Met | Job Type, Status and Move To are lists; the Remove checkbox became a dialog (UB-39); the search clears with × or Escape. Looked at in the browser walk |
-| 6.10 | Not built | The forms and tables use the default, Up to Two Lines, by letting a label wrap between words |
+| 6.10 | Exception | Not built. Form labels wrap between words. Table headings at 1024 wide reach three lines ("Saved (Mountain Time)"), the price of never splitting a word and fitting the frame; at 1440 they take two. Measured in a browser |
 | 7.1 | Met (one exception) | The one strip, `test/alphire_messages.test.mjs`. Exception: the strip stays by the work (above) |
 | 7.2 | Met (one exception) | The small card after a Save, `test/alphire_messages.test.mjs`. Exception: the strip stays by the work |
 | 7.3 | Met | Each screen’s wording is tested in `test/alphire_messages.test.mjs` |
 | 7.4 | Met | Every empty list says what it would hold, `test/alphire_messages.test.mjs` |
 | 7.5 | Met | Pass and Revisit are two buttons named for what they do; Remove asks first, `test/alphire_messages.test.mjs` |
-| 7.6 | Met | Cells wrap between words; nothing is cut through a word (`overflow-wrap: anywhere`), `test/alphire_tables.test.mjs` |
+| 7.6 | Met | Table headings and the sort arrows break only between words (`overflow-wrap: normal` on `th`, arrows never shrink). A long unbroken value in a cell (a web address) may wrap anywhere: that is its only way to fit. `test/alphire_ux.test.mjs`, looked at in the browser at 1440 and 1024 |
 | 7.7 | Met | No button leads to its own screen; the dialog’s way out is Cancel. `test/alphire_messages.test.mjs` |
 | 7.8 | Met | Every screen is in the header or on Home, `test/alphire_ux.test.mjs`; no replaced screen is left |
 | 8.1 | Met | One table look, `test/alphire_tables.test.mjs` |
