@@ -141,7 +141,10 @@ A compact grid of tiles, one for every screen: **Inbox**, **Saved Jobs**,
 
 Every other screen has the same **header** along the top: the app's name
 (a link back to Home), a link to each of the six main screens with the open
-one marked, the **Switch to Demo Mode** button and **Sign Out**. Under it is
+one marked, the **Switch to Demo Mode** button and **Sign Out**. In Demo
+mode a yellow banner sits above the header on every screen, saying the data
+is made up; the switch back, **Switch Back to Manual Mode**, and **Reload Demo
+Data** are in the banner. Under the header is
 one **title row**: the screen's plain name, with its main button at the
 right. A screen inside another (**New Job**, a proposal and its **Final
 Review** and **Version History**) shows a small trail above the title, such
@@ -172,9 +175,10 @@ Then set the five **Ranking Weights**, how much each part counts toward a
 job's score. They must add up to 100; the **Total** under them turns red
 until they do.
 
-Press **Save as a New Version**.
+Press **Save as a New Version** (the green button at the top right).
 
-**What you should see:** *Saved as version N.* and, at the top,
+**What you should see:** a message strip under the header, *Saved as version N.*,
+and, at the top,
 *In force: version N*. Each save is a new version, kept in the **Versions**
 list underneath, so any score can say which preferences it used. Changing
 your preferences never rewrites the past.
@@ -199,8 +203,12 @@ Press **Add to Portfolio**.
 
 **What you should see:** *Saved "<project>".* and the entry in the list,
 with its status and *Approved for use* or *Not approved* beside it. To
-change one, open **Edit** under it and press **Save Changes**. To delete
-one, tick **Yes, Remove This Entry for Good** and press **Remove**.
+change one, open **Edit** under its row and press **Save Changes**. To
+delete one, press the red bin icon at the end of its row; a box asks *Remove
+“<project>”?* and only its red **Remove** button takes the entry away
+(**Cancel**, the × in its corner and Escape all close it and keep the entry).
+The **Search Entries** box above the list filters it as you type, and the
+arrows in a column heading sort by that column.
 
 ### Add a job
 
@@ -234,8 +242,11 @@ Each one shows its budget, type, when it was posted, the Connects it costs
 and what is known about the client. *unknown* means the post did not say.
 If the AI could not read the post or score it, a red line says so and why.
 
-Click a title to open the job on Upwork. To act on jobs, go to the
-**Inbox**.
+Click a title, or the arrow-out-of-a-box icon at the end of its row, to open
+the job on Upwork. The small arrow beside a row opens **How the fields were
+read**. The **Search Jobs** box above the list filters it as you type
+(Escape or the × clears it), and the arrows in a column heading sort by that
+column. To act on jobs, go to the **Inbox**.
 
 ### Inbox
 
@@ -268,8 +279,9 @@ Further down are **Set Aside by Your Exclusions** (jobs that met one of your
 hard exclusions, with the rule and the evidence) and **Not Scored** (jobs
 the AI has not scored, with the reason).
 
-**What you should see:** after Pass or Revisit, a line like
-*Passed: "<title>".* After Pursue, the Proposal screen. A pursued card
+**What you should see:** after Pass or Revisit, a message strip under the
+header, such as *Passed: "<title>".* It closes by itself after four seconds;
+an error stays until you press its ×. After Pursue, the Proposal screen. A pursued card
 afterwards says *Pursuing since …* (the decision's name, then the time) with **Open its proposal workspace**.
 
 ### Proposal
@@ -363,9 +375,10 @@ that card.
 
 ### Activity
 
-A plain log of what you and the AI did in the app, newest first, with a link
-to each thing where there is one. Useful when you want to know what happened
-and who did it.
+A plain log of what you and the AI did in the app, newest first, with an
+icon link to each thing where there is one. **Search Activity** filters the
+lines shown (the newest 500) and the column headings sort them. Useful when
+you want to know what happened and who did it.
 
 ### Export my data
 
