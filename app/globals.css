@@ -326,10 +326,6 @@ h3 {
   color: var(--status-ok-ink);
 }
 
-.strong-text {
-  font-weight: 700;
-}
-
 .big-text {
   font-size: var(--text-lg);
 }
@@ -445,15 +441,6 @@ h3 {
 .plain-list {
   list-style: none;
   padding: 0;
-}
-
-.row-item {
-  border-top: 1px solid var(--border-light);
-  padding: var(--space-4) 0;
-}
-
-.row-item.slim {
-  padding: var(--space-3) 0;
 }
 
 .mt-3 {
@@ -629,7 +616,7 @@ input:read-only {
 }
 
 input[type="checkbox"] {
-  margin: 0.2rem 0 0;
+  margin: var(--space-1) 0 0;
   flex: 0 0 auto;
 }
 
@@ -965,7 +952,7 @@ main [id] {
 }
 
 .data-table td {
-  min-width: 7rem;
+  min-width: 4.5rem;
 }
 
 .data-table td:first-child {
@@ -974,11 +961,11 @@ main [id] {
 
 /* Long prose and link columns keep a readable width; the table's own frame scrolls instead (Alphire UX 8.4). */
 .data-table td.col-features {
-  min-width: 16rem;
+  min-width: 8rem;
 }
 
 .data-table td.col-links {
-  min-width: 12rem;
+  min-width: 7rem;
 }
 
 .data-table td p,
@@ -997,7 +984,6 @@ main [id] {
   background: var(--table-head-bg);
   color: var(--table-head-ink);
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .data-table .tag,

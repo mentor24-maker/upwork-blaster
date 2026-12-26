@@ -455,3 +455,40 @@ test('Final Review ends with the approval, below the text and the answers it app
   assert.match(page, /state\.state !== 'approved' && !block\.blocked \? \(\s*(?:\/\/[^\n]*\n\s*)?<form id="approve-form"/);
   assert.match(read('docs/ALPHIRE_UX.md'), /Exception: Approve This Exact Version/);
 });
+
+// ── The last walk (UB-41): nothing left over, every rule accounted for ───
+
+test('no label holds a button or two boxes (Alphire UX 6.8)', () => {
+  for (const file of filesUnder('app', /\.tsx$/)) {
+    for (const m of stripped(file).matchAll(/<label[^>]*>([\s\S]*?)<\/label>/g)) {
+      assert.doesNotMatch(m[1], /<button\b/, `${file}: a label holds a button`);
+      assert.ok((m[1].match(/<(?:input|select|textarea)\b/g) ?? []).length <= 1, `${file}: a label holds two boxes`);
+    }
+  }
+});
+
+// Classes the screens build from a word at run time, so the text never spells them out.
+const BUILT_AT_RUN_TIME = [/^col-/, /^message-(?:success|error|info)$/];
+
+test('every class app/globals.css defines is used by a screen (no unused style is kept)', () => {
+  const classes = new Set([...withoutComments(own).matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  const source = [...filesUnder('app', /\.tsx?$/), ...filesUnder('lib', /\.tsx?$/)].map((f) => read(f)).join('\n');
+  const unused = [...classes].filter(
+    (name) => !BUILT_AT_RUN_TIME.some((p) => p.test(name)) && !new RegExp(`(?:^|[\\s"'\`.])${name.replace(/-/g, '\\-')}(?![\\w-])`).test(source),
+  );
+  assert.deepEqual(unused, [], 'delete the style, or use it');
+});
+
+test('docs/ALPHIRE_UX.md has a row for every rule of sections 1 to 10, each with what checks it', () => {
+  const counts = { 1: 4, 2: 6, 3: 11, 4: 6, 6: 10, 7: 8, 8: 9, 9: 3, 10: 10 };
+  const doc = read('docs/ALPHIRE_UX.md');
+  const missing = [];
+  for (const [section, count] of Object.entries(counts)) {
+    for (let n = 1; n <= count; n += 1) if (!new RegExp(`^\\| ${section}\\.${n} \\|`, 'm').test(doc)) missing.push(`${section}.${n}`);
+  }
+  if (!/^\| 5\.1 to 5\.3 \|/m.test(doc)) missing.push('5.1 to 5.3');
+  assert.deepEqual(missing, []);
+  for (const m of doc.matchAll(/^\| (\d+\.\d+(?: to \d\.\d)?) \| ([^|]+) \| ([^|]+) \|$/gm)) {
+    if (/^\d+\.\d+$/.test(m[1]) && m[0].split('|').length === 5) assert.ok(m[3].trim().length > 10, `${m[1]} says nothing about what checks it`);
+  }
+});

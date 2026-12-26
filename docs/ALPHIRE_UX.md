@@ -61,9 +61,10 @@ copied here. The copy now in use is alphire-ux `d03515eb`.
 
 ## Where Upwork Blaster stands
 
-UB-37 covered sections 1, 2 and 4, and 10.9. UB-38 covers buttons (3) and
-forms (6). UB-39 covers messages (7) and the dialog (9). UB-40 covers lists and
-tables (8) and the icons (10.1).
+UB-37 covered sections 1, 2 and 4, and 10.9. UB-38 covered buttons (3) and
+forms (6). UB-39 covered messages (7) and the dialog (9). UB-40 covered lists and
+tables (8) and the icons (10.1). UB-41 checked all of it again, rule by rule,
+in the table that follows this one.
 
 | Rule | Where it stands |
 |---|---|
@@ -91,6 +92,81 @@ tables (8) and the icons (10.1).
 | 8.5 Long text opens under its row | Met: `<details>` in a second row under the entry; Portfolio's Edit form opens the same way, and still opens by itself after a failed save |
 | Inbox and Pipeline | Stay cards in the shared card style (a ranked list and columns, not a growing table) |
 | 6.10 Label wrapping setting | Not built: the forms use the default, Up to Two Lines, by letting a label wrap between words |
+
+## Rule by rule: sections 1 to 10
+
+UB-41 walked every screen in a real browser at 1440 and 1024 pixels wide (sign-in with an error, Home, the six main screens, New Job with its empty-field message, a proposal, its Final Review and Version History, in Demo and Manual mode, with empty lists and the Remove dialog), then wrote this table. “Looked at in the browser walk” means no test holds it. A listed exception is explained below the table.
+
+| Rule | Where it stands | What checks it |
+|---|---|---|
+| 1.1 | Met | Title Case on buttons, headings, summaries, legends, column headings, labels, the Copy names; the tab title “Upwork Blaster” is a name. `test/alphire_ux.test.mjs` |
+| 1.2 | Met | Sentences stay sentences; names and the AI’s words stay as written. Read in the browser walk (UB-41) |
+| 1.3 | Met | The word-by-word check in `test/alphire_ux.test.mjs` |
+| 1.4 | Met | The check fails on purpose when it reads fewer than 25 names. `test/alphire_ux.test.mjs`. Exception: the five weight labels (above) |
+| 2.1 | Met | No colour or `style=` outside `app/globals.css`, `test/alphire_ux.test.mjs`. Sizes in rules use the shared steps; the ones written out are widths and limits the screen sets (page width, `56ch`, `75vw`, a column’s narrowest width) and border widths |
+| 2.2 | Met | The copied block is byte for byte, `test/alphire_ux.test.mjs` |
+| 2.3 | Met | `--ub-error-bg`, `--ub-info-bg`, `--ub-demo-bg` are named; `test/alphire_ux.test.mjs` |
+| 2.4 | Met | The pairs the screens use are the shared ones; no new pairing. Looked at in the browser walk (UB-41); no test measures contrast here |
+| 2.5 | Met | `body` sets the system font, black on white. Looked at in the browser walk |
+| 2.6 | Met | Own values are `--ub-…`; `test/alphire_ux.test.mjs` fails if one redefines a shared value |
+| 3.1 | Met | Every button is `btn` plus at most one kind, `test/alphire_ux.test.mjs` |
+| 3.2 | Met | Green, red and white buttons are named in `test/alphire_ux.test.mjs` |
+| 3.3 | Met | `.btn` and `.btn-sm` heights, `test/alphire_ux.test.mjs`. No screen uses `btn-sm` outside the strip’s × |
+| 3.4 | Met | Drawn in `app/globals.css`; looked at in the browser walk |
+| 3.5 | Met | Disabled is a colour; a test fails if a button rule uses `opacity`. `test/alphire_ux.test.mjs` |
+| 3.6 | Met | `.btn:focus-visible`, `test/alphire_ux.test.mjs` |
+| 3.7 | Met | One blue button, in the title row, `test/alphire_ux.test.mjs` |
+| 3.8 | Met | Icon buttons carry an `aria-label`; `test/alphire_ux.test.mjs`, `test/alphire_tables.test.mjs` |
+| 3.9 | Not applicable | No dialog offers a choice; its only action is Remove (red) |
+| 3.10 | Met | Row actions are icons, `test/alphire_tables.test.mjs` |
+| 3.11 | Met | `icon-btn` and `sort-btn` are listed with reasons in `test/alphire_ux.test.mjs` |
+| 4.1 | Met | One title row, one `<h1>`, `test/alphire_ux.test.mjs`. Exception: Approve This Exact Version (above) |
+| 4.2 | Met | Plain titles; a trail only on the three nested screens. Looked at in the browser walk |
+| 4.3 | Met | One sentence of 150 characters or fewer, `test/alphire_ux.test.mjs` |
+| 4.4 | Met | `h2`, `h3` and `.card-title` are the three levels; nothing is bigger than the title. Looked at in the browser walk |
+| 4.5 | Met | No spaced capitals and no pill heading. The status tags on Portfolio rows are labels, not headings |
+| 4.6 | Not applicable | No screen has a toolbar row; Saved Jobs, Portfolio and Activity put their search directly under the title row |
+| 5.1 to 5.3 | Not applicable | No screen has tabs. The header’s links are a menu with `aria-current`, not tabs |
+| 6.1 | Met | Every box has a label that stays, `test/alphire_ux.test.mjs` |
+| 6.2 | Met | Beside for short settings, above for text boxes. Looked at in the browser walk |
+| 6.3 | Met | The labels’ column is the shared `field-grid`; `test/alphire_ux.test.mjs` |
+| 6.4 | Met | Three sizes, none as wide as its form, `test/alphire_ux.test.mjs` |
+| 6.5 | Met | One box style, `test/alphire_ux.test.mjs`; no glow, the message says it |
+| 6.6 | Met | No overlap and nothing pushed out of view at 1440 and 1024 (UB-41 browser walk) |
+| 6.7 | Met | Checkbox first in its label, `test/alphire_ux.test.mjs` |
+| 6.8 | Met | No label holds a button or two boxes, `test/alphire_ux.test.mjs` |
+| 6.9 | Met | Job Type, Status and Move To are lists; the Remove checkbox became a dialog (UB-39); the search clears with × or Escape. Looked at in the browser walk |
+| 6.10 | Not built | The forms and tables use the default, Up to Two Lines, by letting a label wrap between words |
+| 7.1 | Met (one exception) | The one strip, `test/alphire_messages.test.mjs`. Exception: the strip stays by the work (above) |
+| 7.2 | Met (one exception) | The small card after a Save, `test/alphire_messages.test.mjs`. Exception: the strip stays by the work |
+| 7.3 | Met | Each screen’s wording is tested in `test/alphire_messages.test.mjs` |
+| 7.4 | Met | Every empty list says what it would hold, `test/alphire_messages.test.mjs` |
+| 7.5 | Met | Pass and Revisit are two buttons named for what they do; Remove asks first, `test/alphire_messages.test.mjs` |
+| 7.6 | Met | Cells wrap between words; nothing is cut through a word (`overflow-wrap: anywhere`), `test/alphire_tables.test.mjs` |
+| 7.7 | Met | No button leads to its own screen; the dialog’s way out is Cancel. `test/alphire_messages.test.mjs` |
+| 7.8 | Met | Every screen is in the header or on Home, `test/alphire_ux.test.mjs`; no replaced screen is left |
+| 8.1 | Met | One table look, `test/alphire_tables.test.mjs` |
+| 8.2 | Not applicable | No table has a filter row; the search sits above the table |
+| 8.3 | Met | Every table is in `.table-wrap`, `test/alphire_tables.test.mjs` |
+| 8.4 | Met | No page scrolls sideways at 1440 or 1024; every table fits at 1024 as well (UB-41 browser walk); no pixel `min-width`, `test/alphire_tables.test.mjs` |
+| 8.5 | Met | A name wraps and is never cut; row actions are icons in the last column. `test/alphire_tables.test.mjs` |
+| 8.6 | Met | Search and sort on Saved Jobs, Portfolio and Activity, `test/alphire_tables.test.mjs` |
+| 8.7 | Met | A sort button with `aria-sort`, `test/alphire_tables.test.mjs` |
+| 8.8 | Met | The five lists are one shared table, `test/alphire_tables.test.mjs` |
+| 8.9 | Met | No `style=` anywhere under `app/` or in `lib/mode.ts`, `test/alphire_ux.test.mjs` |
+| 9.1 | Met | `app/confirm_dialog.tsx`, as wide as its text, `test/alphire_messages.test.mjs` |
+| 9.2 | Met | The dialog holds no form with scrolling and no table |
+| 9.3 | Met | White, closes with ×, Cancel and Escape (tried in the browser walk), `test/alphire_messages.test.mjs` |
+| 10.1 | Met | Lucide, stroke width 1, `test/alphire_tables.test.mjs` |
+| 10.2 | Met | No `!important` in `app/globals.css`. Looked for in the UB-41 walk; no test |
+| 10.3 | Met | Cells and names wrap anywhere, `test/alphire_tables.test.mjs` |
+| 10.4 | Met | The one `@media` rule only adds room for a taller strip |
+| 10.5 | Met | Every section that opens is a `<details>` |
+| 10.6 | Met | Every control is a `<button>` or a link; the app draws no image |
+| 10.7 | Met | A style written for a table cell does not reach a job post the reader pasted, which sits in a `pre-wrap` block of its own |
+| 10.8 | Met | Focus, selection and hover are drawn for every control. Looked at in the browser walk |
+| 10.9 | Met | Home is a grid of tiles, `test/alphire_ux.test.mjs` |
+| 10.10 | Not decided | Phones are out of this series; nothing new that would have to be undone was added |
 
 ### Not one of the four button kinds (Alphire UX 3.11)
 
