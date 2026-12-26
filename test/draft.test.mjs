@@ -301,7 +301,7 @@ test('the workspace form saves an answer, adds a question by hand, and refuses a
     };
     const q = p.questions[0].id;
     const r1 = await post({ proposal: String(p.id), action: 'answer', question_id: String(q), answer: '  Yes, three.  ' });
-    assert.equal(r1.headers.get('location'), `/proposals/${p.id}?saved=answer#q-${q}`);
+    assert.equal(r1.headers.get('location'), `/proposals/${p.id}?saved=answer&q=${q}#q-${q}`);
     const r2 = await post({ proposal: String(p.id), action: 'add-question', question: 'Do you sign an NDA?' });
     assert.equal(r2.headers.get('location'), `/proposals/${p.id}?saved=question#questions`);
     assert.equal((await post({ proposal: String(p.id), action: 'approve' })).headers.get('location'), `/proposals/${p.id}?error=bad-form`, 'there is no approve here');

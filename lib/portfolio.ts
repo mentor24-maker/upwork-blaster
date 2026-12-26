@@ -43,7 +43,7 @@ export const MAX_LINKS = 20;
 export const MAX_LINK = 2_000;
 
 /** Why the form could not be saved; each has a plain message (portfolioFormMessage). */
-export type PortfolioFormError = 'no-project' | 'bad-status' | 'bad-link' | 'too-many-links' | 'too-long' | 'not-found';
+export type PortfolioFormError = 'no-project' | 'bad-status' | 'bad-link' | 'too-many-links' | 'too-long' | 'not-found' | 'not-confirmed';
 
 const MESSAGES: Record<PortfolioFormError, string> = {
   'no-project': 'Give the project a name. Nothing was saved.',
@@ -52,6 +52,7 @@ const MESSAGES: Record<PortfolioFormError, string> = {
   'too-many-links': `An entry can hold at most ${MAX_LINKS} links. Nothing was saved.`,
   'too-long': 'One of the fields is too long for a single entry. Check what was pasted. Nothing was saved.',
   'not-found': 'That entry is no longer there (it may have been removed already). Nothing was changed.',
+  'not-confirmed': 'Nothing was removed: the removal was not confirmed. Press Remove on the entry, then confirm in the dialog.',
 };
 
 /** The message for an error code from the address, or null for anything else. */

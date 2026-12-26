@@ -5,6 +5,8 @@ import { KIND_LABELS } from '../../../../lib/claimCheck.ts';
 import { getProposal, unanswered } from '../../../../lib/draft.ts';
 import { getJob } from '../../../../lib/jobs.ts';
 import { copyText, latestSent } from '../../../../lib/sent.ts';
+import { reviewStrip } from '../../../../lib/messages.ts';
+import { MessageStrip } from '../../../message_strip.tsx';
 import { PageTop } from '../../../page_top.tsx';
 import { CopyButton } from './copy_button.tsx';
 
@@ -17,24 +19,6 @@ export const dynamic = 'force-dynamic';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
-
-const ERRORS: Record<string, string> = {
-  'bad-form': 'That approval did not say which version it was for. Nothing was approved.',
-  changed:
-    'Nothing was approved: the proposal changed after this screen was opened, so the version you clicked on is not the one saved. Read it again below.',
-  blocked: 'Nothing was approved: something below still blocks approval.',
-  'not-approved': 'Nothing was marked sent: this proposal is not approved right now, so there is no approved version to have sent.',
-  'changed-sent':
-    'Nothing was marked sent: the proposal changed after this screen was opened, so the version you clicked on is not the one approved now.',
-};
-const DONE: Record<string, string> = {
-  approved: 'Approved. This exact version is the one you will send.',
-  already: 'This exact version was already approved. Nothing changed.',
-  sent: 'Marked as sent by you. The app sent nothing; this records your word that you sent it in Upwork.',
-  'already-sent': 'You had already marked this version as sent. Nothing changed.',
-};
-const pick = (table: Record<string, string>, v: string | string[] | undefined) =>
-  typeof v === 'string' && Object.hasOwn(table, v) ? table[v] : null;
 
 export default async function ReviewPage({
   params,
@@ -53,8 +37,7 @@ export default async function ReviewPage({
   const block = reviewBlock(db, proposal.id);
   const state = approvalState(db, proposal.id);
   const fingerprint = fingerprintOf(proposal);
-  const ok = pick(DONE, done);
-  const problem = pick(ERRORS, error);
+  const message = reviewStrip({ done, error }, job.title);
   const workspace = `/proposals/${proposal.id}`;
   // Offered only while this exact version is approved (lib/sent.ts).
   const toCopy = copyText(db, proposal.id);
@@ -63,6 +46,7 @@ export default async function ReviewPage({
 
   return (
     <main className="narrow">
+      <MessageStrip message={message} />
       <PageTop
         title="Final Review"
         trail={[
@@ -75,12 +59,6 @@ export default async function ReviewPage({
         <strong>Nothing is sent from here.</strong> Approving records that this exact text and these exact answers are the
         version you will copy into Upwork yourself. Any change afterwards cancels the approval.
       </p>
-      {ok ? <p role="status">{ok}</p> : null}
-      {problem ? (
-        <p role="alert" className="error-text">
-          {problem}
-        </p>
-      ) : null}
 
       <section id="approval" className="my-5">
         {state.state === 'approved' ? (

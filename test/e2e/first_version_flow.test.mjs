@@ -212,7 +212,7 @@ const STEPS = [
         question_id: String(q.id),
         answer: ANSWER,
       });
-      assert.equal(landedOn(res, 'answer'), `/proposals/${ctx.proposalId}?saved=answer#q-${q.id}`);
+      assert.equal(landedOn(res, 'answer'), `/proposals/${ctx.proposalId}?saved=answer&q=${q.id}#q-${q.id}`);
     },
   },
   {

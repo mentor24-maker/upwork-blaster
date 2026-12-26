@@ -5,11 +5,12 @@ import {
   LIST_KEYS,
   listPreferenceVersions,
   MAX_ITEM_LENGTH,
-  preferencesFormMessage,
   WEIGHT_KEYS,
   WEIGHT_LABELS,
   type ListKey,
 } from '../../lib/preferences.ts';
+import { preferencesStrip } from '../../lib/messages.ts';
+import { MessageStrip } from '../message_strip.tsx';
 import { PageTop } from '../page_top.tsx';
 import { WeightsTotal } from './weights_total.tsx';
 
@@ -35,11 +36,12 @@ export default async function PreferencesPage({
   const versions = listPreferenceVersions(appDatabase());
   const current = versions[0];
   const settings = current?.settings ?? DEFAULT_SETTINGS;
-  const message = preferencesFormMessage(error, total);
   const justSaved = typeof saved === 'string' && current && String(current.version) === saved ? current : undefined;
+  const message = preferencesStrip({ error, total }, justSaved);
 
   return (
     <main>
+      <MessageStrip message={message} />
       <PageTop
         title="Preferences"
         note="What you want, and how jobs are ranked; each save is a new version."
@@ -59,12 +61,6 @@ export default async function PreferencesPage({
         )}{' '}
         A score can always say which preferences it used.
       </p>
-      {justSaved ? <p role="status">Saved as version {justSaved.version}.</p> : null}
-      {message ? (
-        <p role="alert" className="error-text">
-          {message}
-        </p>
-      ) : null}
 
       <form id="preferences-form" method="post" action="/api/preferences">
         {LIST_KEYS.map((key) => (

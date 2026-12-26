@@ -142,9 +142,15 @@ test('the form posts add, edit and remove, and refuse a bad entry', async () => 
     assert.equal(getEntry(db, id).status, 'delivered', 'the refused edit changed nothing');
     db.close();
 
-    const removed = await post({ action: 'remove', id: String(id), confirm: 'on' });
-    assert.equal(removed.headers.get('location'), '/portfolio?removed=1');
-    const again = await post({ action: 'remove', id: String(id), confirm: 'on' });
+    // A removal the dialog did not confirm removes nothing.
+    const unconfirmed = await post({ action: 'remove', id: String(id) });
+    assert.equal(unconfirmed.headers.get('location'), '/portfolio?error=not-confirmed');
+    const offTick = await post({ action: 'remove', id: String(id), confirm: 'on' });
+    assert.equal(offTick.headers.get('location'), '/portfolio?error=not-confirmed');
+    assert.equal(getEntry(openDatabase(join(dir, 'app.sqlite')), id).project, 'Example Renamed', 'still there');
+    const removed = await post({ action: 'remove', id: String(id), confirm: '1' });
+    assert.equal(removed.headers.get('location'), '/portfolio?removed=1&project=Example%20Renamed');
+    const again = await post({ action: 'remove', id: String(id), confirm: '1' });
     assert.equal(again.headers.get('location'), '/portfolio?error=not-found');
     const noId = await post({ action: 'update', ...fields() });
     assert.equal(noId.headers.get('location'), '/portfolio?error=not-found');

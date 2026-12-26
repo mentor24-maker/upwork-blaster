@@ -804,3 +804,90 @@ input[type="checkbox"] {
   width: 1.2em;
   font-family: var(--font-mono);
 }
+
+/* The message strip (Alphire UX 7.1, 7.2; exception in docs/ALPHIRE_UX.md): one per screen, first thing in the page. */
+.message-strip {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-input);
+  color: var(--btn-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.message-strip a {
+  color: var(--btn-text);
+  text-decoration: underline;
+}
+
+.message-success {
+  background: var(--message-success);
+}
+
+.message-error {
+  background: var(--message-error);
+}
+
+.message-info {
+  background: var(--message-info);
+}
+
+.message-close {
+  flex: none;
+}
+
+/* A success or information message closes by itself after four seconds, a Save card after three; an error never does. */
+.message-strip[data-seconds] {
+  animation: message-away 0.4s ease forwards;
+  animation-delay: 4s;
+}
+
+.message-strip[data-seconds="3"] {
+  animation-delay: 3s;
+}
+
+@keyframes message-away {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* A jump to a job, card or question leaves it clear of the sticky strip. */
+main [id] {
+  scroll-margin-top: 4rem;
+}
+
+/* The confirm dialog (Alphire UX 9.1 to 9.3): as wide as its text, white, closes with its corner × and Escape. */
+.confirm-dialog {
+  position: relative;
+  width: max-content;
+  min-width: min(22rem, 100%);
+  max-width: min(75vw, 100%);
+  padding: var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-container);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+.confirm-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink-primary) 45%, transparent);
+}
+
+.dialog-text {
+  max-width: 56ch;
+}
+
+.dialog-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}

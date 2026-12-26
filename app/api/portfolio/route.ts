@@ -4,7 +4,7 @@
 // the tests can call it directly. The form's `action` field says which.
 import { appDatabase } from '../../../lib/app_db.ts';
 import { redirect } from '../../../lib/gate.ts';
-import { addEntry, readPortfolioForm, removeEntry, updateEntry } from '../../../lib/portfolio.ts';
+import { addEntry, getEntry, readPortfolioForm, removeEntry, updateEntry } from '../../../lib/portfolio.ts';
 
 const back = (query: string) => redirect(`/portfolio?${query}`, 303);
 
@@ -20,8 +20,12 @@ export async function POST(request: Request): Promise<Response> {
   const id = typeof rawId === 'string' && /^\d{1,12}$/.test(rawId) ? Number(rawId) : null;
 
   if (action === 'remove') {
+    // Only the confirm dialog's own Remove button sends `confirm=1`; a post
+    // without it removes nothing, so no other form or script can remove an entry.
+    if (form.get('confirm') !== '1') return back('error=not-confirmed');
+    const entry = id === null ? undefined : getEntry(appDatabase(), id);
     if (id === null || !removeEntry(appDatabase(), id)) return back('error=not-found');
-    return back('removed=1');
+    return back(`removed=1&project=${encodeURIComponent(entry?.project.slice(0, 200) ?? '')}`);
   }
 
   const read = readPortfolioForm(form);

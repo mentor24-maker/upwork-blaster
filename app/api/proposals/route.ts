@@ -28,7 +28,7 @@ export async function POST(request: Request): Promise<Response> {
 
   if (action.kind === 'answer') {
     const ok = answerQuestion(db, action.proposalId, action.questionId, action.answer);
-    return redirect(ok ? `${back}?saved=answer#q-${action.questionId}` : `${back}?error=bad-form`, 303);
+    return redirect(ok ? `${back}?saved=answer&q=${action.questionId}#q-${action.questionId}` : `${back}?error=bad-form`, 303);
   }
   if (action.kind === 'add-question') {
     const ok = addQuestion(db, action.proposalId, action.question);

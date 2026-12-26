@@ -1,7 +1,9 @@
 import { appDatabase } from '../../lib/app_db.ts';
 import { buildInbox, DECISION_LABELS, getDecision, MAX_REASON, type Card } from '../../lib/inbox.ts';
 import { getJob, type SavedJob } from '../../lib/jobs.ts';
+import { inboxStrip } from '../../lib/messages.ts';
 import { proposalIdsByJob } from '../../lib/draft.ts';
+import { MessageStrip } from '../message_strip.tsx';
 import { PageTop } from '../page_top.tsx';
 
 // Read on every visit: the cards change with each saved job and each decision.
@@ -12,12 +14,6 @@ const show = (v: string | number | null) => (v === null ? UNKNOWN : String(v));
 const jobType = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t === 'hourly' ? 'Hourly' : UNKNOWN);
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
-
-const ERRORS: Record<string, string> = {
-  'bad-decision': 'That button did not say which job or which decision. Nothing was saved.',
-  'not-found': 'That job is no longer saved. Nothing was saved.',
-  'no-workspace': 'Pursuing it was saved, but its proposal workspace could not be opened. Press Pursue again to retry.',
-};
 
 function Buttons({ card }: { card: Card }) {
   const id = String(card.job.id);
@@ -128,11 +124,12 @@ export default async function InboxPage({
   const proposals = proposalIdsByJob(db);
   const done = typeof decided === 'string' && /^\d{1,12}$/.test(decided) ? getDecision(db, Number(decided)) : undefined;
   const doneJob = done ? getJob(db, done.opportunityId) : undefined;
-  const problem = typeof error === 'string' && Object.hasOwn(ERRORS, error) ? ERRORS[error] : null;
+  const message = inboxStrip({ error, decided }, done && doneJob ? { decision: done.decision, title: doneJob.title } : undefined);
   const empty = inbox.top.length + inbox.more.length + inbox.excluded.length + inbox.notScored.length + inbox.passed.length === 0;
 
   return (
     <main>
+      <MessageStrip message={message} />
       <PageTop
         title="Inbox"
         note="Your saved jobs, best fit first."
@@ -143,20 +140,11 @@ export default async function InboxPage({
         }
       />
       <p>Pursue, Pass or Revisit each one. Passing a job never changes your preferences.</p>
-      {done && doneJob ? (
-        <p role="status">
-          {DECISION_LABELS[done.decision]}: “{doneJob.title}”.
-        </p>
-      ) : null}
-      {problem ? (
-        <p role="alert" className="error-text">
-          {problem}
-        </p>
-      ) : null}
 
       {empty ? (
         <p>
-          No jobs saved yet. <a href="/jobs/new">Add a job</a>.
+          Nothing is waiting on you: no jobs are saved yet, so there is nothing to rank. <a href="/jobs/new">Add a job</a> and
+          it appears here.
         </p>
       ) : null}
 
