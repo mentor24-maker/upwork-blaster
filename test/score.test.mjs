@@ -513,3 +513,17 @@ test('Score Again: if recording the failure fails too, the route can catch it', 
   db.exec(`CREATE TRIGGER refuse_update BEFORE UPDATE ON opportunity BEGIN SELECT RAISE(ABORT, 'disk is full'); END`);
   assert.throws(() => scoreAgain(db, j.id), /disk is full/);
 });
+
+test('Score Again: if only the job update fails, the new score is undone too (all or nothing)', () => {
+  const db = freshDb();
+  const j = makeSaved(db);
+  wrongScore(db, j.id, 42);
+  db.exec(`CREATE TRIGGER refuse_update BEFORE UPDATE ON opportunity BEGIN SELECT RAISE(ABORT, 'disk is full'); END`);
+  const count = () => db.prepare('SELECT COUNT(*) AS n FROM evaluation WHERE opportunity_id = ?').get(j.id).n;
+  assert.equal(count(), 1);
+  assert.throws(() => scoreAgain(db, j.id), /disk is full/);
+  assert.equal(count(), 1, 'no new evaluation row was kept');
+  assert.equal(latestEvaluation(db, j.id).score, 42, 'the old score is still in force');
+  db.exec('DROP TRIGGER refuse_update');
+  assert.equal(scoreAgain(db, j.id).result, 'scored', 'the database is usable again: no transaction was left open');
+});

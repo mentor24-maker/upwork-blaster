@@ -172,3 +172,9 @@ test('plain text cells wrap long words and the browser\'s own search clear butto
   assert.match(css, /\.data-table th,\s*\.data-table td \{[^}]*overflow-wrap: anywhere/);
   assert.match(css, /::-webkit-search-cancel-button/);
 });
+
+test('a job set apart that already has a decision keeps its Pursue, Pass and Revisit buttons (UB-43)', () => {
+  const page = read('app/inbox/page.tsx');
+  const excluded = page.slice(page.indexOf('id="excluded"'), page.indexOf('id="not-scored"'));
+  assert.match(excluded, /<Decision card=\{c\}[^>]*\/>\s*\{c\.decision \? <Buttons card=\{c\} \/> : null\}/);
+});

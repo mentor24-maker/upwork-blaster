@@ -713,10 +713,22 @@ const stateOf = (e: Pick<SavedEvaluation, 'excluded' | 'score'> | undefined): Sc
  */
 export function scoreAgain(db: DatabaseSync, opportunityId: number): ScoreAgain {
   if (!getJob(db, opportunityId)) return { result: 'not-found' };
-  const was = stateOf(latestEvaluation(db, opportunityId));
-  const problem = scoreJobAndRecord(db, opportunityId);
-  if (problem !== null) return { result: 'failed', was, problem };
-  return { result: 'scored', was, now: stateOf(latestEvaluation(db, opportunityId)) };
+  // All or nothing: the new score and the job's `scoring_problem` are saved together,
+  // so an error that escapes also undoes the new score, and the old one stays in force.
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const was = stateOf(latestEvaluation(db, opportunityId));
+    const problem = scoreJobAndRecord(db, opportunityId);
+    const out: ScoreAgain =
+      problem !== null
+        ? { result: 'failed', was, problem }
+        : { result: 'scored', was, now: stateOf(latestEvaluation(db, opportunityId)) };
+    db.exec('COMMIT');
+    return out;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 }
 
 /** The score in force for a job: its newest. */
