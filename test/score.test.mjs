@@ -225,6 +225,39 @@ test('budget amounts are read from the ways Upwork writes them', () => {
   assert.deepEqual(budgetAmounts('Not sure yet'), []);
 });
 
+test('a "k" on the second number of a range belongs to both when the first is smaller as written', () => {
+  assert.deepEqual(budgetAmounts('$1-2k'), [1000, 2000]);
+  assert.deepEqual(budgetAmounts('$1.5-2.5K'), [1500, 2500]);
+  assert.deepEqual(budgetAmounts('$1-$2k'), [1000, 2000]);
+  assert.deepEqual(budgetAmounts('$500-2k'), [500, 2000]);
+});
+
+test('a budget that is only an amount or a range, with no "$", is read as dollars', () => {
+  assert.deepEqual(budgetAmounts('800'), [800]);
+  assert.deepEqual(budgetAmounts('800-1200'), [800, 1200]);
+  assert.deepEqual(budgetAmounts('1,500 USD'), [1500]);
+  assert.deepEqual(budgetAmounts('30/hr'), [30]);
+  assert.deepEqual(budgetAmounts('40 per hour'), [40]);
+  assert.deepEqual(budgetAmounts('45 hourly'), [45]);
+  assert.deepEqual(budgetAmounts('800 fixed'), [800]);
+});
+
+test('numbers in ordinary words and other currencies are not read as dollar amounts', () => {
+  assert.deepEqual(budgetAmounts('3-5 days'), []);
+  assert.deepEqual(budgetAmounts('$500 for 2 pages'), [500]);
+  assert.deepEqual(budgetAmounts('€800'), []);
+  assert.deepEqual(budgetAmounts('£800'), []);
+  assert.deepEqual(budgetAmounts('800 EUR'), []);
+});
+
+test('a fixed-price "$1-2k" gets the same budget score as "$1,000-$2,000", and "800" is read', () => {
+  const score = (budget, jobType = 'fixed') => dim(evaluateJob(job({ budget, jobType }), settings(), 1, []), 'budget');
+  assert.equal(score('$1-2k').score, score('$1,000-$2,000').score);
+  assert.equal(score('$1-2k').score, 60, 'a $1,500 middle lands in the $1,500 to $3,000 group');
+  assert.notEqual(score('800').confidence, 'low', '800 is a known budget, not an unreadable one');
+  assert.equal(score('800').score, 45);
+});
+
 // ---- saved in the evaluation table with the version used
 
 test('a scored job is saved with its reasons and the preferences version in force', () => {

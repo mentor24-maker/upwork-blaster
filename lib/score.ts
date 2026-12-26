@@ -340,20 +340,40 @@ function scoreFit(text: string, settings: Settings, evidence: SavedEntry[]): Par
   };
 }
 
-/** Dollar amounts in the budget text: "$1,500", "$40-$60/hr", "$40-60/hr", "$2k". */
+/**
+ * Dollar amounts in the budget text: "$1,500", "$40-$60/hr", "$40-60/hr", "$2k", "$1-2k".
+ * A budget that is only an amount or a range with no "$" ("800", "800-1200", "1,500 USD", "30/hr")
+ * is read as dollars too; any other words or currency sign around the numbers leave it unread.
+ */
 export function budgetAmounts(budget: string): number[] {
-  const out: number[] = [];
   const num = String.raw`(\d[\d,]*(?:\.\d+)?)\s?([kK])?`;
-  // A range's second number may go without its own "$": "$40-60/hr".
-  const re = new RegExp(String.raw`\$\s?` + num + String.raw`(?:\s*(?:-|–|—|to)\s*\$?\s?` + num + String.raw`)?(?![A-Za-z0-9])`, 'g');
-  for (const m of budget.matchAll(re)) {
-    for (const [digits, k] of [[m[1], m[2]], [m[3], m[4]]]) {
+  const to = String.raw`\s*(?:-|–|—|to)\s*`;
+  const toAmounts = (m: RegExpMatchArray): number[] => {
+    const [first, firstK, second, secondK] = [m[1], m[2], m[3], m[4]];
+    const value = (digits: string) => Number(digits.replace(/,/g, ''));
+    const out: number[] = [];
+    // "$1-2k": the k on the second number belongs to both when the first is smaller as written.
+    const shared = Boolean(secondK) && !firstK && second !== undefined && value(first) < value(second);
+    for (const [digits, k] of [[first, firstK || (shared ? 'k' : '')], [second, secondK]] as const) {
       if (digits === undefined) continue;
-      const n = Number(digits.replace(/,/g, '')) * (k ? 1000 : 1);
+      const n = value(digits) * (k ? 1000 : 1);
       if (Number.isFinite(n)) out.push(n);
     }
-  }
-  return out;
+    return out;
+  };
+
+  // A range's second number may go without its own "$": "$40-60/hr".
+  const dollars = new RegExp(String.raw`\$\s?` + num + String.raw`(?:` + to + String.raw`\$?\s?` + num + String.raw`)?(?![A-Za-z0-9])`, 'g');
+  const found = [...budget.matchAll(dollars)].flatMap(toAmounts);
+  if (found.length > 0 || budget.includes('$')) return found;
+
+  const bare = new RegExp(
+    String.raw`^\s*` + num + String.raw`(?:` + to + num + String.raw`)?` +
+      String.raw`(?:\s*(?:USD|/\s?h(?:ou)?r|per\s+hour|hourly|fixed))*\s*$`,
+    'i',
+  );
+  const m = budget.match(bare);
+  return m ? toAmounts(m) : [];
 }
 
 function scoreBudget(job: Pick<SavedJob, 'budget' | 'jobType'>): Part {
