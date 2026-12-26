@@ -4,6 +4,7 @@
 // does, and closes with Cancel, the corner × and Escape without touching
 // anything. Only its red Remove button posts the form, and that post carries
 // `confirm=1`, which the server checks too (app/api/portfolio/route.ts).
+import { Trash2 } from 'lucide-react';
 import { useId, useRef } from 'react';
 
 export function ConfirmRemove({
@@ -11,6 +12,7 @@ export function ConfirmRemove({
   fields,
   name,
   what,
+  icon = false,
 }: {
   /** Where the confirmed form posts. */
   action: string;
@@ -20,15 +22,28 @@ export function ConfirmRemove({
   name: string;
   /** One plain sentence on what Remove does, shown under the title. */
   what: string;
+  /** True draws the opener as a row icon (Alphire UX 3.10) instead of the red Remove button. */
+  icon?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const close = () => dialog.current?.close();
   return (
     <>
-      <button type="button" className="btn btn-danger" onClick={() => dialog.current?.showModal()}>
-        Remove
-      </button>
+      {icon ? (
+        <button
+          type="button"
+          className="icon-btn icon-danger"
+          aria-label={`Remove “${name}”`}
+          onClick={() => dialog.current?.showModal()}
+        >
+          <Trash2 size={16} strokeWidth={1} aria-hidden="true" />
+        </button>
+      ) : (
+        <button type="button" className="btn btn-danger" onClick={() => dialog.current?.showModal()}>
+          Remove
+        </button>
+      )}
       <dialog ref={dialog} className="confirm-dialog" aria-labelledby={titleId}>
         <button type="button" className="btn btn-sm dialog-close" aria-label="Close" onClick={close}>
           ×

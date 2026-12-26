@@ -4,6 +4,7 @@ import type { DiffRow, DiffSide } from '../../../../lib/diff.ts';
 import { getProposal } from '../../../../lib/draft.ts';
 import type { VersionChange } from '../../../../lib/proposalVersions.ts';
 import { compareVersions, defaultPair, versionHistory, type MarkedVersion } from '../../../../lib/versionHistory.ts';
+import { DataTable } from '../../../data_table.tsx';
 import { PageTop } from '../../../page_top.tsx';
 
 // Read on every visit: a new edit adds a version. This page only reads.
@@ -124,14 +125,30 @@ export default async function VersionsPage({
         <p>No versions saved yet: one is kept as soon as the proposal has a draft.</p>
       ) : (
         <>
-          <ol reversed id="versions">
-            {history.versions.map((v) => (
-              <li key={v.versionNo} id={`v-${v.versionNo}`} data-version={v.versionNo} className="list-item-gap slim">
-                <strong>Version {v.versionNo}</strong>: {CHANGE[v.change]}, {whose(v)}, {when(v.savedAt)} Mountain time.
-                <Marks v={v} />
-              </li>
-            ))}
-          </ol>
+          <div id="versions">
+            <DataTable
+              caption="Saved versions of this proposal, newest first"
+              columns={[
+                { key: 'version', label: 'Version' },
+                { key: 'change', label: 'What Changed' },
+                { key: 'whose', label: 'Whose Words' },
+                { key: 'saved', label: 'Saved (Mountain Time)' },
+                { key: 'marks', label: 'Approved or Sent' },
+              ]}
+              rows={history.versions.map((v) => ({
+                id: `v-${v.versionNo}`,
+                text: '',
+                sort: {},
+                cells: {
+                  version: <strong data-version={v.versionNo}>Version {v.versionNo}</strong>,
+                  change: CHANGE[v.change],
+                  whose: whose(v),
+                  saved: when(v.savedAt),
+                  marks: <Marks v={v} />,
+                },
+              }))}
+            />
+          </div>
           {history.unmatchedApprovals.length > 0 ? (
             <p className="muted">
               {history.unmatchedApprovals.length} approval{history.unmatchedApprovals.length === 1 ? '' : 's'} match no saved

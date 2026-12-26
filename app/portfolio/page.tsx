@@ -8,6 +8,7 @@ import {
 } from '../../lib/portfolio.ts';
 import { portfolioStrip } from '../../lib/messages.ts';
 import { ConfirmRemove } from '../confirm_dialog.tsx';
+import { DataTable } from '../data_table.tsx';
 import { MessageStrip } from '../message_strip.tsx';
 import { PageTop } from '../page_top.tsx';
 
@@ -84,47 +85,72 @@ export default async function PortfolioPage({
       {entries.length === 0 ? (
         <p id="portfolio-entries">No entries yet: a proposal can cite only what is saved here, so this stays empty until you add your first entry below.</p>
       ) : (
-        <ul id="portfolio-entries" className="plain-list">
-          {entries.map((e) => (
-            <li key={e.id} id={`entry-${e.id}`} className="row-item">
-              <strong>{e.project}</strong>
-              <span className={e.status === 'delivered' ? 'tag ok' : 'tag warn'}>{STATUS_LABELS[e.status]}</span>
-              <span className={e.approvedForUse ? 'tag ok' : 'tag warn'}>{e.approvedForUse ? 'Approved for use' : 'Not approved'}</span>
-              {e.features ? <p className="prose">{e.features}</p> : null}
-              {e.links.length > 0 ? (
-                <ul>
-                  {e.links.map((l) => (
-                    <li key={l}>
-                      <a href={l} target="_blank" rel="noreferrer noopener">
-                        {l}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <div className="muted">Last saved {savedAt(e.updatedAt)} Mountain time</div>
-              <details open={failedEdit === String(e.id)} className="mt-3">
-                <summary>Edit</summary>
-                <form method="post" action="/api/portfolio" className="mt-3">
-                  <input type="hidden" name="action" value="update" />
-                  <input type="hidden" name="id" value={e.id} />
-                  <EntryFields entry={e} />
-                  <button type="submit" className="btn btn-save">
-                    Save Changes
-                  </button>
-                </form>
-              </details>
-              <div className="btn-row mt-3">
+        <div id="portfolio-entries">
+          <DataTable
+            caption="Portfolio entries"
+            searchLabel="Search Entries"
+            columns={[
+              { key: 'project', label: 'Project', sortable: true },
+              { key: 'status', label: 'Status', sortable: true },
+              { key: 'approved', label: 'Approved', sortable: true },
+              { key: 'features', label: 'Features' },
+              { key: 'links', label: 'Links' },
+              { key: 'saved', label: 'Last Saved (Mountain Time)', sortable: true },
+            ]}
+            rows={entries.map((e) => ({
+              id: `entry-${e.id}`,
+              text: [e.project, STATUS_LABELS[e.status], e.approvedForUse ? 'Approved for use' : 'Not approved', e.features, ...e.links].join(' '),
+              sort: {
+                project: e.project,
+                status: STATUS_LABELS[e.status],
+                approved: e.approvedForUse ? 1 : 0,
+                saved: e.updatedAt,
+              },
+              cells: {
+                project: <strong>{e.project}</strong>,
+                status: <span className={e.status === 'delivered' ? 'tag ok' : 'tag warn'}>{STATUS_LABELS[e.status]}</span>,
+                approved: <span className={e.approvedForUse ? 'tag ok' : 'tag warn'}>{e.approvedForUse ? 'Approved for use' : 'Not approved'}</span>,
+                features: e.features ? <p className="prose">{e.features}</p> : null,
+                links:
+                  e.links.length > 0 ? (
+                    <ul className="plain-list">
+                      {e.links.map((l) => (
+                        <li key={l}>
+                          <a href={l} target="_blank" rel="noreferrer noopener">
+                            {l}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null,
+                saved: savedAt(e.updatedAt),
+              },
+              actions: (
                 <ConfirmRemove
+                  icon
                   action="/api/portfolio"
                   fields={{ action: 'remove', id: String(e.id) }}
                   name={e.project}
                   what="It is taken out of the portfolio for good, and no proposal can cite it any more. This cannot be undone."
                 />
-              </div>
-            </li>
-          ))}
-        </ul>
+              ),
+              detail: {
+                summary: 'Edit',
+                open: failedEdit === String(e.id),
+                content: (
+                  <form method="post" action="/api/portfolio" className="mt-3">
+                    <input type="hidden" name="action" value="update" />
+                    <input type="hidden" name="id" value={e.id} />
+                    <EntryFields entry={e} />
+                    <button type="submit" className="btn btn-save">
+                      Save Changes
+                    </button>
+                  </form>
+                ),
+              },
+            }))}
+          />
+        </div>
       )}
 
       <h2 id="add-entry">Add an Entry</h2>

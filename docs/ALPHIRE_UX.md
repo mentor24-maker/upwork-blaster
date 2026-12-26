@@ -62,8 +62,8 @@ copied here. The copy now in use is alphire-ux `d03515eb`.
 ## Where Upwork Blaster stands
 
 UB-37 covered sections 1, 2 and 4, and 10.9. UB-38 covers buttons (3) and
-forms (6). UB-39 covers messages (7) and the dialog (9). Lists and tables (8)
-are the next ticket of the series; until then their design is as it was.
+forms (6). UB-39 covers messages (7) and the dialog (9). UB-40 covers lists and
+tables (8) and the icons (10.1).
 
 | Rule | Where it stands |
 |---|---|
@@ -74,7 +74,7 @@ are the next ticket of the series; until then their design is as it was.
 | 4.1 to 4.3 One title row; plain title; trail only where pages nest; one line under it | Met on every screen. The trails: Saved Jobs › New Job; Inbox › Proposal; Inbox › Proposal › Final Review and Version History. Longer explanations sit below the title row as ordinary text; none was dropped |
 | 4.4 Three heading levels | Met: `h2` is a section, `h3` a sub-section, `.card-title` a card or column |
 | 10.9 A page of links is a grid of tiles | Met on Home |
-| 3.1 to 3.6 Four kinds, two sizes, hover, disabled, focus | Met: every button is `btn` plus at most one kind, drawn in `app/globals.css`. Green: every Save, Save Changes, Save Draft, Save Answer, Save Next Action, Save Job, Save as a New Version, Pursue, Approve This Exact Version, I Sent It, and the Add buttons that store what was typed (Add to Portfolio, Add Note, Add). Red: Remove. White: Pass, Revisit, Bring Back, Move, Compare, Copy, Write the Draft Again, Sign Out and both mode switches. `btn-sm` is drawn but no screen has a table row yet (tickets 3 and 4) |
+| 3.1 to 3.6 Four kinds, two sizes, hover, disabled, focus | Met: every button is `btn` plus at most one kind, drawn in `app/globals.css`. Green: every Save, Save Changes, Save Draft, Save Answer, Save Next Action, Save Job, Save as a New Version, Pursue, Approve This Exact Version, I Sent It, and the Add buttons that store what was typed (Add to Portfolio, Add Note, Add). Red: Remove. White: Pass, Revisit, Bring Back, Move, Compare, Copy, Write the Draft Again, Sign Out and both mode switches. `btn-sm` is drawn but no screen uses it yet; a table row's actions are icon buttons (3.8, 3.10, below) |
 | 3.7 One main action, in the title row | Met: the one blue button is the title row's link or Sign In (Add a Job on Saved Jobs and Inbox, Add an Entry, Final Review and Approval, Sign In). Save buttons that sit in the title row (Save Job, Save as a New Version) are green |
 | 6.1 A permanent label on every box | Met. The draft and each answer, which had none, now have one. Examples inside an empty box (`placeholder`) are examples only |
 | 6.2 Label beside a short setting, above a text box | Met: beside for Job Type, Connects to Apply, Status, Move To, Older and Newer; above for every text box |
@@ -85,7 +85,18 @@ are the next ticket of the series; until then their design is as it was.
 | 7.3 An error says what happened and what to do | Met on every screen |
 | 7.4 An empty list says what it holds and why it is empty | Met: Saved Jobs, Inbox, Portfolio, and each Pipeline column (the bare “None.” is gone) |
 | 9.1 to 9.3 Dialog | Met: `app/confirm_dialog.tsx`, as wide as its text (at most 56ch of text, at most 75vw including its padding, so it fits a phone), white, closes with Cancel, its corner × and Escape. Only its red Remove takes anything away |
+| 8.1 to 8.4 One table look, in a wrap | Met: `app/data_table.tsx` draws every table (heading row black on white, padding from the shared values, a `.table-wrap` that scrolls inside itself with the heading row fixed). Saved Jobs, Portfolio, Activity, the Preferences versions and a proposal's Version History use it. No table has a pixel `min-width`; a name, link or note wraps anywhere, and what still does not fit scrolls inside the wrap, never the page |
+| 8.6, 8.7 Search and sort | Met on Saved Jobs, Portfolio and Activity: a search box (Escape or the × clears it) and a sort button in each useful heading, with `aria-sort` on the heading cell. A link such as `/jobs#job-12` clears a search that hides its row, then scrolls to it. The Preferences versions and Version History are short and fixed in order, so they have neither. Activity's search covers the lines shown (the newest 500) and says so when there are more. The Inbox gets no sort: its rank order is the point |
+| 3.8, 3.10, 10.1 Row actions are Lucide icons | Met: stroke width 1, each with an `aria-label`: open the Upwork post, show or hide a row's details or edit form, open what an Activity line is about, Remove (the same dialog as before) |
+| 8.5 Long text opens under its row | Met: `<details>` in a second row under the entry; Portfolio's Edit form opens the same way, and still opens by itself after a failed save |
+| Inbox and Pipeline | Stay cards in the shared card style (a ranked list and columns, not a growing table) |
 | 6.10 Label wrapping setting | Not built: the forms use the default, Up to Two Lines, by letting a label wrap between words |
+
+### Not one of the four button kinds (Alphire UX 3.11)
+
+Two controls draw themselves by a rule of their own, and `test/alphire_ux.test.mjs` lists them by name (`NOT_A_KIND`):
+`icon-btn`, a square icon button for a table row's action or the search's clear control (it must carry an `aria-label`), and
+`sort-btn`, the sort button inside a table heading (8.7), drawn in the heading's colours with a focus ring.
 
 ### Exception: the Demo banner
 

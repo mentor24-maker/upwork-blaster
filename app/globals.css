@@ -903,3 +903,147 @@ main [id] {
   top: var(--space-3);
   right: var(--space-3);
 }
+
+/* Tables (Alphire UX 8): one look, a wrap that scrolls inside itself, search, sort and row icons. */
+.table-block {
+  min-width: 0;
+  margin: var(--space-4) 0;
+}
+
+.table-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-bottom: var(--space-3);
+}
+
+.table-search .field-beside {
+  margin: 0;
+}
+
+.table-search-icon {
+  display: none;
+}
+
+.table-wrap {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  max-height: max(20rem, calc(100vh - 10rem));
+  overflow: auto;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-input);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--table-row-pad-y) var(--table-cell-pad-x);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* A long word wraps inside its cell, and the wrap scrolls if even that is not enough: the page never does (Alphire UX 8.4, 10.3). */
+.data-table td > *,
+.data-table td {
+  min-width: 0;
+}
+
+.data-table td:first-child {
+  min-width: 10rem;
+}
+
+.data-table td p,
+.data-table td strong,
+.data-table td a,
+.data-table td .error-text {
+  overflow-wrap: anywhere;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: var(--table-head-pad-y);
+  padding-bottom: var(--table-head-pad-y);
+  background: var(--table-head-bg);
+  color: var(--table-head-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.data-table .tag,
+.data-table em {
+  white-space: nowrap;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table .row-more td {
+  padding-top: 0;
+}
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sort-btn:focus-visible {
+  outline: 2px solid var(--table-head-ink);
+  outline-offset: 2px;
+}
+
+/* A square icon button (Alphire UX 3.8): the smaller size inside a table row. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--icon-btn-size-sm);
+  height: var(--icon-btn-size-sm);
+  padding: 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-input);
+  background: var(--bg-input);
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--ink-primary);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+.icon-btn.icon-danger {
+  color: var(--ink-error);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}

@@ -11,6 +11,7 @@ import {
 } from '../../lib/preferences.ts';
 import { preferencesStrip } from '../../lib/messages.ts';
 import { MessageStrip } from '../message_strip.tsx';
+import { DataTable } from '../data_table.tsx';
 import { PageTop } from '../page_top.tsx';
 import { WeightsTotal } from './weights_total.tsx';
 
@@ -101,18 +102,33 @@ export default async function PreferencesPage({
       {versions.length > 0 ? (
         <>
           <h2>Versions</h2>
-          <ul className="plain-list">
-            {versions.map((v) => (
-              <li key={v.version} id={`version-${v.version}`} className="row-item slim">
-                <strong>Version {v.version}</strong>
-                {v === current ? ' (in force)' : ''} · saved {savedAt(v.createdAt)} Mountain time
-                <div className="muted">
-                  Weights {WEIGHT_KEYS.map((k) => v.settings.weights[k]).join(' / ')} · {v.settings.themes.length} theme(s) ·{' '}
-                  {v.settings.exclusions.length} exclusion(s)
-                </div>
-              </li>
-            ))}
-          </ul>
+          <DataTable
+            caption="Saved versions of the preferences"
+            columns={[
+              { key: 'version', label: 'Version' },
+              { key: 'saved', label: 'Saved (Mountain Time)' },
+              { key: 'weights', label: 'Weights' },
+              { key: 'themes', label: 'Themes' },
+              { key: 'exclusions', label: 'Exclusions' },
+            ]}
+            rows={versions.map((v) => ({
+              id: `version-${v.version}`,
+              text: '',
+              sort: {},
+              cells: {
+                version: (
+                  <>
+                    <strong>Version {v.version}</strong>
+                    {v === current ? ' (in force)' : ''}
+                  </>
+                ),
+                saved: savedAt(v.createdAt),
+                weights: WEIGHT_KEYS.map((k) => v.settings.weights[k]).join(' / '),
+                themes: v.settings.themes.length,
+                exclusions: v.settings.exclusions.length,
+              },
+            }))}
+          />
         </>
       ) : null}
     </main>
