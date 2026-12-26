@@ -131,11 +131,11 @@ test('the Inbox and the Pipeline stay cards, and the Inbox keeps its rank order 
 
 test('Budget sorts by the amount in real budget text, unreadable last; Posted has no sort button', async () => {
   const { budgetAmounts } = await import('../lib/score.ts');
-  const budgets = ['$1,500', '$2k', '$40-60/hr', '$500', 'Negotiable'];
+  const budgets = ['$1,500', '$2k', '$40-60/hr', '$500', '800', '$1-2k', 'Negotiable'];
   const amount = (b) => budgetAmounts(b)[0] ?? null;
   const budgetRows = budgets.map((b, i) => row(`job-${i}`, b, { budget: amount(b) }));
-  assert.deepEqual(sortRows(budgetRows, 'budget', 'ascending').map((r) => r.text), ['$40-60/hr', '$500', '$1,500', '$2k', 'Negotiable']);
-  assert.deepEqual(sortRows(budgetRows, 'budget', 'descending').map((r) => r.text), ['$2k', '$1,500', '$500', '$40-60/hr', 'Negotiable']);
+  assert.deepEqual(sortRows(budgetRows, 'budget', 'ascending').map((r) => r.text), ['$40-60/hr', '$500', '800', '$1-2k', '$1,500', '$2k', 'Negotiable']);
+  assert.deepEqual(sortRows(budgetRows, 'budget', 'descending').map((r) => r.text), ['$2k', '$1,500', '$1-2k', '800', '$500', '$40-60/hr', 'Negotiable']);
   const jobs = read('app/jobs/page.tsx');
   assert.match(jobs, /budgetAmounts\(j\.budget\)/, 'the Budget sort reads the amount, not the text');
   assert.match(jobs, /\{ key: 'posted', label: 'Posted' \}/, 'Posted holds words, so it has no sort button');
