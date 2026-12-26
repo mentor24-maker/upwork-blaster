@@ -70,13 +70,6 @@ export default async function ReviewPage({
           { label: 'Proposal', href: workspace },
         ]}
         note={<>For: {job.title}</>}
-        actions={
-          state.state !== 'approved' && !block.blocked ? (
-            <button type="submit" form="approve-form">
-              Approve This Exact Version
-            </button>
-          ) : null
-        }
       />
       <p role="note" className="banner warn">
         <strong>Nothing is sent from here.</strong> Approving records that this exact text and these exact answers are the
@@ -144,7 +137,9 @@ export default async function ReviewPage({
               <input type="hidden" name="proposal" value={String(proposal.id)} />
               <input type="hidden" name="action" value="sent" />
               <input type="hidden" name="fingerprint" value={state.approval.fingerprint} />
-              <button type="submit">I Sent It</button>
+              <button type="submit" className="btn btn-save">
+                I Sent It
+              </button>
             </form>
           )}
         </section>
@@ -220,10 +215,14 @@ export default async function ReviewPage({
       </section>
 
       {state.state !== 'approved' && !block.blocked ? (
-        <form id="approve-form" method="post" action="/api/approvals">
+        // Last on the page, below the text and the answers it approves (docs/ALPHIRE_UX.md: an exception to Alphire UX 4.1).
+        <form id="approve-form" method="post" action="/api/approvals" className="my-5">
           <input type="hidden" name="proposal" value={String(proposal.id)} />
           <input type="hidden" name="action" value="approve" />
           <input type="hidden" name="fingerprint" value={fingerprint} />
+          <button type="submit" className="btn btn-save">
+            Approve This Exact Version
+          </button>
         </form>
       ) : null}
       <p className="muted">Version fingerprint: {fingerprint.slice(0, 12)}</p>

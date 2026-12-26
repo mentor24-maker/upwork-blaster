@@ -16,7 +16,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const savedJob = typeof saved === 'string' ? jobs.find((j) => String(j.id) === saved) : undefined;
   return (
     <main>
-      <PageTop title="Saved Jobs" actions={<a href="/jobs/new">Add a Job</a>} />
+      <PageTop title="Saved Jobs" actions={<a href="/jobs/new" className="btn btn-primary">
+            Add a Job
+          </a>} />
       {demoNote ? <p role="status">{demoNote}</p> : null}
       {savedJob ? <p role="status">Saved “{savedJob.title}”.</p> : null}
       {jobs.length === 0 ? (

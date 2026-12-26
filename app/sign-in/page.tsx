@@ -11,15 +11,15 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         title="Sign In"
         note="Upwork Blaster is a private helper for answering Upwork jobs."
         actions={
-          <button type="submit" form="sign-in-form">
+          <button type="submit" form="sign-in-form" className="btn btn-primary">
             Sign In
           </button>
         }
       />
       <form id="sign-in-form" method="post" action="/api/sign-in">
-        <label>
-          Password{' '}
-          <input type="password" name="password" autoComplete="current-password" required autoFocus />
+        <label className="field">
+          <span className="field-label">Password</span>
+          <input className="w-short" type="password" name="password" autoComplete="current-password" required autoFocus />
         </label>
       </form>
       {message ? <p role="alert">{message}</p> : null}

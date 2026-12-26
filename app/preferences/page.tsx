@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { appDatabase } from '../../lib/app_db.ts';
 import {
   DEFAULT_SETTINGS,
@@ -43,7 +44,7 @@ export default async function PreferencesPage({
         title="Preferences"
         note="What you want, and how jobs are ranked; each save is a new version."
         actions={
-          <button type="submit" form="preferences-form">
+          <button type="submit" form="preferences-form" className="btn btn-save">
             Save as a New Version
           </button>
         }
@@ -68,30 +69,35 @@ export default async function PreferencesPage({
       <form id="preferences-form" method="post" action="/api/preferences">
         {LIST_KEYS.map((key) => (
           <label key={key} className="field">
-            {LISTS[key].label}
+            <span className="field-label">{LISTS[key].label}</span>
             <span className="field-hint">{LISTS[key].hint}</span>
-            <textarea className="input" name={key} rows={6} defaultValue={settings[key].join('\n')} />
+            <textarea className="w-long" name={key} rows={6} defaultValue={settings[key].join('\n')} />
           </label>
         ))}
 
         <fieldset className="fieldset-narrow">
           <legend>Ranking Weights (They Must Total 100)</legend>
-          {WEIGHT_KEYS.map((key) => (
-            <label key={key} className="field">
-              {WEIGHT_LABELS[key]}
-              <input
-                className="input number"
-                type="number"
-                name={`weight_${key}`}
-                min={0}
-                max={100}
-                step={1}
-                required
-                defaultValue={settings.weights[key]}
-              />
-            </label>
-          ))}
-          <WeightsTotal names={WEIGHT_KEYS.map((k) => `weight_${k}`)} />
+          <div className="field-grid">
+            {WEIGHT_KEYS.map((key) => (
+              <Fragment key={key}>
+                <label className="field-label" htmlFor={`weight_${key}`}>
+                  {WEIGHT_LABELS[key]}
+                </label>
+                <input
+                  id={`weight_${key}`}
+                  className="w-number"
+                  type="number"
+                  name={`weight_${key}`}
+                  min={0}
+                  max={100}
+                  step={1}
+                  required
+                  defaultValue={settings.weights[key]}
+                />
+              </Fragment>
+            ))}
+            <WeightsTotal names={WEIGHT_KEYS.map((k) => `weight_${k}`)} />
+          </div>
         </fieldset>
         <p className="muted">Each line can be up to {MAX_ITEM_LENGTH} characters.</p>
       </form>

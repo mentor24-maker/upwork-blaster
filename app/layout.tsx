@@ -30,7 +30,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {/* In Manual mode the mode switch sits here; in Demo mode it sits in the banner above. */}
             {mode === 'manual' ? <ModeBar mode={mode} canSwitch /> : null}
             <form method="post" action="/api/sign-out" className="inline-form">
-              <button type="submit">Sign Out</button>
+              <button type="submit" className="btn">
+                Sign Out
+              </button>
             </form>
           </SiteHeader>
         ) : null}

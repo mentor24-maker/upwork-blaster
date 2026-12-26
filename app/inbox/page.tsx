@@ -25,18 +25,20 @@ function Buttons({ card }: { card: Card }) {
     <form method="post" action="/api/decisions" className="mt-3">
       <input type="hidden" name="id" value={id} />
       <label className="field">
-        Reason (Optional):{' '}
-        <input name="reason" maxLength={MAX_REASON} className="reason-input" />
+        <span className="field-label">Reason (Optional)</span>
+        <input name="reason" maxLength={MAX_REASON} className="w-long" />
       </label>
-      <button type="submit" name="decision" value="pursue">
-        Pursue
-      </button>{' '}
-      <button type="submit" name="decision" value="pass">
-        Pass
-      </button>{' '}
-      <button type="submit" name="decision" value="revisit">
-        Revisit
-      </button>
+      <div className="btn-row">
+        <button type="submit" name="decision" value="pursue" className="btn btn-save">
+          Pursue
+        </button>
+        <button type="submit" name="decision" value="pass" className="btn">
+          Pass
+        </button>
+        <button type="submit" name="decision" value="revisit" className="btn">
+          Revisit
+        </button>
+      </div>
     </form>
   );
 }
@@ -134,7 +136,11 @@ export default async function InboxPage({
       <PageTop
         title="Inbox"
         note="Your saved jobs, best fit first."
-        actions={<a href="/jobs/new">Add a Job</a>}
+        actions={
+          <a href="/jobs/new" className="btn btn-primary">
+            Add a Job
+          </a>
+        }
       />
       <p>Pursue, Pass or Revisit each one. Passing a job never changes your preferences.</p>
       {done && doneJob ? (
@@ -234,7 +240,7 @@ export default async function InboxPage({
                   <Decision card={c} proposals={proposals} />
                   <form method="post" action="/api/decisions" className="mt-3">
                     <input type="hidden" name="id" value={String(c.job.id)} />
-                    <button type="submit" name="decision" value="revisit">
+                    <button type="submit" name="decision" value="revisit" className="btn">
                       Bring Back (Revisit)
                     </button>
                   </form>

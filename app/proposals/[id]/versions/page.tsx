@@ -148,8 +148,8 @@ export default async function VersionsPage({
           <section id="compare" className="mt-6">
             <h2>Compare Two Versions</h2>
             <form method="get">
-              <label>
-                Older:{' '}
+              <label className="field-beside">
+                <span className="field-label">Older</span>
                 <select name="a" defaultValue={String(comparison?.older.versionNo ?? '')}>
                   {history.versions.map((v) => (
                     <option key={v.versionNo} value={v.versionNo}>
@@ -157,9 +157,9 @@ export default async function VersionsPage({
                     </option>
                   ))}
                 </select>
-              </label>{' '}
-              <label>
-                Newer:{' '}
+              </label>
+              <label className="field-beside">
+                <span className="field-label">Newer</span>
                 <select name="b" defaultValue={String(comparison?.newer.versionNo ?? '')}>
                   {history.versions.map((v) => (
                     <option key={v.versionNo} value={v.versionNo}>
@@ -167,8 +167,10 @@ export default async function VersionsPage({
                     </option>
                   ))}
                 </select>
-              </label>{' '}
-              <button type="submit">Compare</button>
+              </label>
+              <button type="submit" className="btn">
+                Compare
+              </button>
             </form>
 
             {comparison ? (
