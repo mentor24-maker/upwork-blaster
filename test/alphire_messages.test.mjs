@@ -9,6 +9,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  emptyColumn,
   inboxStrip,
   jobsStrip,
   MESSAGE_SECONDS,
@@ -164,7 +165,7 @@ test('Pipeline: every message says which job, and an empty column says what it w
   assert.equal(pipelineStrip({ error: 'bad-form' }, undefined).kind, 'error');
   const page = read('app/pipeline/page.tsx');
   assert.doesNotMatch(page, />\s*None\.\s*</, 'the bare “None.” is gone (Alphire UX 7.4)');
-  assert.match(page, /No jobs are in \{col\.label\} yet/);
+  assert.match(page, /emptyColumn\(col\.status, col\.label\)/);
   assert.doesNotMatch(page, /<Message\b/, 'the Pipeline no longer prints its result inside a card');
 });
 
@@ -181,13 +182,13 @@ test('Portfolio: a save and a removal name the entry, and an unconfirmed removal
   assert.doesNotMatch(read('app/portfolio/page.tsx'), /No entries yet\./);
 });
 
-test('Proposal workspace: a save names its question, and a flagged draft points to “To check”', () => {
+test('Proposal workspace: a save names its question, and a flagged draft points to “Blocks approval”', () => {
   assert.deepEqual(proposalStrip({ saved: 'answer' }, 'How soon can you start?'), { kind: 'saved', text: 'Answer saved for “How soon can you start?”.' });
   assert.deepEqual(proposalStrip({ saved: 'question' }, 'Do you know React?'), { kind: 'saved', text: 'Question added: “Do you know React?”.' });
   assert.equal(proposalStrip({ saved: 'draft' }).kind, 'saved');
   const flagged = proposalStrip({ saved: 'draft-flagged' });
   assert.equal(flagged.kind, 'info');
-  assert.match(flagged.text, /To check/);
+  assert.match(flagged.text, /Blocks approval/);
   assert.match(proposalStrip({ error: 'too-many' }).text, /at most 20 questions/);
   assert.match(proposalStrip({ error: 'bad-form' }).text, /Nothing was saved\. Shorten the text/);
 });
@@ -282,4 +283,34 @@ test('the strip sends nothing but its own rules to the browser (the database mus
   assert.doesNotMatch(read('lib/message_rules.ts'), /^import\s/m, 'message_rules.ts imports nothing');
   const dialog = read('app/confirm_dialog.tsx');
   for (const m of dialog.matchAll(/from '([^']+)'/g)) assert.equal(m[1], 'react');
+});
+
+test('Pipeline: an empty column never says "yet", and Sent says how a job gets there', () => {
+  assert.match(emptyColumn('sent', 'Sent'), /“I sent it”/);
+  for (const [s, l] of [['sent', 'Sent'], ['replied', 'Replied'], ['won', 'Won']]) assert.doesNotMatch(emptyColumn(s, l), /\byet\b/);
+  assert.match(emptyColumn('replied', 'Replied'), /“Move To”/);
+});
+
+test('Every redirect after a form keeps the reader by their work (Alphire UX 7.2 exception)', () => {
+  const route = (p) => read(`app/api/${p}/route.ts`);
+  assert.match(route('decisions'), /decided=\$\{saved\.id\}#job-\$\{saved\.opportunityId\}/);
+  assert.match(route('decisions'), /error=no-workspace#job-/);
+  const proposals = route('proposals');
+  assert.match(proposals, /error=too-many#questions/);
+  assert.match(proposals, /error=bad-form#q-\$\{action\.questionId\}/);
+  assert.match(proposals, /redirect\(`\$\{back\}#draft`/);
+  const portfolio = route('portfolio');
+  assert.match(portfolio, /saved=\$\{id\}#entry-\$\{id\}/);
+  assert.match(portfolio, /saved=\$\{added\}#entry-\$\{added\}/);
+  assert.match(portfolio, /error=\$\{read\.error\}#add-entry/);
+  assert.match(portfolio, /#portfolio-entries/);
+  assert.match(route('approvals'), /#approval/);
+  assert.match(route('sent'), /#send/);
+});
+
+test('The confirm dialog keeps the browser’s own fixed position and leaves room for the ×', () => {
+  const css = read('app/globals.css');
+  const block = css.match(/\.confirm-dialog \{[^}]*\}/)[0];
+  assert.doesNotMatch(block, /position:\s*relative/);
+  assert.match(css, /\.confirm-dialog h2 \{[^}]*padding-right/);
 });

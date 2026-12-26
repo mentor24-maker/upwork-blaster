@@ -138,10 +138,10 @@ test('the form post saves a job, then refuses the same link with a message', asy
 
     const dup = await post(fields({ url: 'https://www.upwork.com/jobs/~01aaaabbbbccccdddd' }));
     assert.equal(dup.status, 303);
-    assert.match(dup.headers.get('location'), /^\/jobs\/new\?error=duplicate&existing=\d+$/);
+    assert.match(dup.headers.get('location'), /^\/jobs\/new\?error=duplicate&existing=\d+#new-job-form$/);
 
     const bad = await post(fields({ title: '' }));
-    assert.equal(bad.headers.get('location'), '/jobs/new?error=no-title');
+    assert.equal(bad.headers.get('location'), '/jobs/new?error=no-title#new-job-form');
 
     // It really is on disk, in the data folder.
     const db = openDatabase(join(dir, 'app.sqlite'));

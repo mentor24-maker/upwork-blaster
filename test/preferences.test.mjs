@@ -135,15 +135,15 @@ test('the form post saves a new version each time, and refuses a bad total', asy
 
     const first = await post(fields());
     assert.equal(first.status, 303);
-    const v1 = Number(/^\/preferences\?saved=(\d+)$/.exec(first.headers.get('location'))?.[1]);
+    const v1 = Number(/^\/preferences\?saved=(\d+)#preferences-form$/.exec(first.headers.get('location'))?.[1]);
     assert.ok(v1 > 0);
 
     const second = await post(fields({ weight_fit: '20', weight_clarity: '30' }));
-    assert.equal(second.headers.get('location'), `/preferences?saved=${v1 + 1}`);
+    assert.equal(second.headers.get('location'), `/preferences?saved=${v1 + 1}#preferences-form`);
 
     const bad = await post(fields({ weight_fit: '50' }));
     assert.equal(bad.status, 303);
-    assert.equal(bad.headers.get('location'), '/preferences?error=weights-total&total=120');
+    assert.equal(bad.headers.get('location'), '/preferences?error=weights-total&total=120#preferences-form');
 
     // Both saves are on disk, the refused one is not.
     const db = openDatabase(join(dir, 'app.sqlite'));

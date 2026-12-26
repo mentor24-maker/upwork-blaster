@@ -82,9 +82,9 @@ export default async function PortfolioPage({
       </p>
 
       {entries.length === 0 ? (
-        <p>No entries yet: a proposal can cite only what is saved here, so this stays empty until you add your first entry below.</p>
+        <p id="portfolio-entries">No entries yet: a proposal can cite only what is saved here, so this stays empty until you add your first entry below.</p>
       ) : (
-        <ul className="plain-list">
+        <ul id="portfolio-entries" className="plain-list">
           {entries.map((e) => (
             <li key={e.id} id={`entry-${e.id}`} className="row-item">
               <strong>{e.project}</strong>

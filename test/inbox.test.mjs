@@ -204,7 +204,7 @@ test('the buttons’ form post records the decision and nothing else', async () 
     };
     const res = await post({ id: String(id), decision: 'pass', reason: 'Too small' });
     assert.equal(res.status, 303);
-    assert.match(res.headers.get('location'), /^\/inbox\?decided=\d+$/);
+    assert.match(res.headers.get('location'), /^\/inbox\?decided=\d+#job-\d+$/);
 
     assert.equal((await post({ id: String(id), decision: 'nope' })).headers.get('location'), '/inbox?error=bad-decision');
     assert.equal((await post({ id: '9999', decision: 'pass' })).headers.get('location'), '/inbox?error=not-found');

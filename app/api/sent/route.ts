@@ -26,10 +26,10 @@ export async function POST(request: Request): Promise<Response> {
   if (typeof p !== 'string' || !/^\d{1,12}$/.test(p)) return redirect('/inbox?error=bad-decision', 303);
   const back = `/proposals/${p}/review`;
   if (form.get('action') !== 'sent' || typeof fp !== 'string' || !isFingerprint(fp)) {
-    return redirect(`${back}?error=bad-form`, 303);
+    return redirect(`${back}?error=bad-form#send`, 303);
   }
   const result = markSent(appDatabase(), Number(p), fp);
-  if (result.ok) return redirect(`${back}?done=${result.already ? 'already-sent' : 'sent'}`, 303);
+  if (result.ok) return redirect(`${back}?done=${result.already ? 'already-sent' : 'sent'}#send`, 303);
   if (result.reason === 'not-found') return redirect('/inbox?error=not-found', 303);
-  return redirect(`${back}?error=${result.reason === 'changed' ? 'changed-sent' : 'not-approved'}`, 303);
+  return redirect(`${back}?error=${result.reason === 'changed' ? 'changed-sent' : 'not-approved'}#send`, 303);
 }

@@ -867,7 +867,6 @@ main [id] {
 
 /* The confirm dialog (Alphire UX 9.1 to 9.3): as wide as its text, white, closes with its corner × and Escape. */
 .confirm-dialog {
-  position: relative;
   width: max-content;
   min-width: min(22rem, 100%);
   max-width: min(75vw, 100%);
@@ -880,6 +879,11 @@ main [id] {
 
 .confirm-dialog::backdrop {
   background: color-mix(in srgb, var(--ink-primary) 45%, transparent);
+}
+
+.confirm-dialog h2 {
+  padding-right: var(--space-8);
+  overflow-wrap: anywhere;
 }
 
 .dialog-text {

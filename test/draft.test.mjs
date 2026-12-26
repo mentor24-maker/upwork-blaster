@@ -305,7 +305,7 @@ test('the workspace form saves an answer, adds a question by hand, and refuses a
     const r2 = await post({ proposal: String(p.id), action: 'add-question', question: 'Do you sign an NDA?' });
     assert.equal(r2.headers.get('location'), `/proposals/${p.id}?saved=question#questions`);
     assert.equal((await post({ proposal: String(p.id), action: 'approve' })).headers.get('location'), `/proposals/${p.id}?error=bad-form`, 'there is no approve here');
-    assert.equal((await post({ proposal: String(p.id), action: 'answer', question_id: '99999', answer: 'x' })).headers.get('location'), `/proposals/${p.id}?error=bad-form`);
+    assert.equal((await post({ proposal: String(p.id), action: 'answer', question_id: '99999', answer: 'x' })).headers.get('location'), `/proposals/${p.id}?error=bad-form#q-99999`);
     assert.equal((await post({ proposal: '99999', action: 'retry-draft' })).headers.get('location'), '/inbox?error=not-found');
 
     const db = openDatabase(join(dir, 'app.sqlite'));

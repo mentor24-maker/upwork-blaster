@@ -9,7 +9,7 @@ import {
   PIPELINE_STATUSES,
   type PipelineCard,
 } from '../../lib/pipeline.ts';
-import { pipelineStrip } from '../../lib/messages.ts';
+import { emptyColumn, pipelineStrip } from '../../lib/messages.ts';
 import { MessageStrip } from '../message_strip.tsx';
 import { PageTop } from '../page_top.tsx';
 
@@ -162,9 +162,7 @@ export default async function PipelinePage({
                 {col.label} <span className="muted">({col.cards.length})</span>
               </h2>
               {col.cards.length === 0 ? (
-                <p className="muted">
-                  No jobs are in {col.label} yet: a job is here only after you move it here with “Move To” on its card.
-                </p>
+                <p className="muted">{emptyColumn(col.status, col.label)}</p>
               ) : (
                 col.cards.map((c) => <Card key={c.proposalId} c={c} />)
               )}

@@ -11,13 +11,13 @@ export async function POST(request: Request): Promise<Response> {
   try {
     form = await request.formData();
   } catch {
-    return redirect('/preferences?error=bad-weight', 303);
+    return redirect('/preferences?error=bad-weight#preferences-form', 303);
   }
   const read = readPreferencesForm(form);
   if (!read.ok) {
     const total = read.total === undefined ? '' : `&total=${read.total}`;
-    return redirect(`/preferences?error=${read.error}${total}`, 303);
+    return redirect(`/preferences?error=${read.error}${total}#preferences-form`, 303);
   }
   const version = savePreferences(appDatabase(), read.settings);
-  return redirect(`/preferences?saved=${version}`, 303);
+  return redirect(`/preferences?saved=${version}#preferences-form`, 303);
 }

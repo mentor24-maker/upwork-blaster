@@ -113,6 +113,18 @@ const PIPELINE_ERRORS: Record<string, string> = {
 };
 
 /** `job` is the card the reader was working on, when the address names one on the board. */
+/**
+ * What an empty Pipeline column says (Alphire UX 7.4). Sent is filled by
+ * "I sent it" on a review screen, never by "Move To", and any column may be
+ * empty because its jobs moved on, so none of them says "yet".
+ */
+export function emptyColumn(status: PipelineStatus, label: string): string {
+  if (status === 'sent') {
+    return 'No job is in Sent right now. A job arrives here when you press “I sent it” on its review screen, and leaves when you move it to another column.';
+  }
+  return `No job is in ${label} right now. A job appears here when you choose ${label} in “Move To” on its card.`;
+}
+
 export function pipelineStrip(
   a: { done: Param; error: Param },
   job: { title: string; status: PipelineStatus } | undefined,
@@ -185,7 +197,7 @@ export function proposalStrip(a: { saved: Param; error: Param }, question: strin
       case 'draft':
         return { kind: 'saved', text: 'Draft saved. The claim check found nothing unproven in it.' };
       case 'draft-flagged':
-        return { kind: 'info', text: 'Draft saved. The claim check flagged something in it: read “To check” beside the draft.' };
+        return { kind: 'info', text: 'Draft saved. The claim check flagged something in it: read the box headed “Blocks approval” beside the draft.' };
       default:
         return null;
     }

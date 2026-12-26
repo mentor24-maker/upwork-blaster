@@ -21,7 +21,7 @@ export async function POST(request: Request): Promise<Response> {
   const db = appDatabase();
   const saved = recordDecision(db, read.opportunityId, read.decision, read.reason);
   if (!saved) return redirect('/inbox?error=not-found', 303);
-  if (saved.decision !== 'pursue') return redirect(`/inbox?decided=${saved.id}`, 303);
+  if (saved.decision !== 'pursue') return redirect(`/inbox?decided=${saved.id}#job-${saved.opportunityId}`, 303);
 
   // The decision is kept either way. A failed AI call is recorded on the
   // proposal and shown on its page; only a failure to save it lands here.
@@ -31,5 +31,5 @@ export async function POST(request: Request): Promise<Response> {
   } catch (err) {
     console.error(`opening the proposal for job ${saved.opportunityId} failed: ${(err as Error).message}`);
   }
-  return redirect(`/inbox?decided=${saved.id}&error=no-workspace`, 303);
+  return redirect(`/inbox?decided=${saved.id}&error=no-workspace#job-${saved.opportunityId}`, 303);
 }

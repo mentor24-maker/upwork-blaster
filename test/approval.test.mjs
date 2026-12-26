@@ -243,13 +243,13 @@ test('only a signed-in click approves: the route refuses without the sign-in, an
 
     const cookie = `${SESSION_COOKIE}=${createSessionToken({ password: process.env.APP_PASSWORD, secret: process.env.APP_SESSION_SECRET })}`;
     const stale = await postApproval(request({ ...form, fingerprint: 'a'.repeat(64) }, cookie));
-    assert.equal(stale.headers.get('location'), `/proposals/${p.id}/review?error=changed`);
+    assert.equal(stale.headers.get('location'), `/proposals/${p.id}/review?error=changed#approval`);
     const bad = await postApproval(request({ ...form, fingerprint: '' }, cookie));
-    assert.equal(bad.headers.get('location'), `/proposals/${p.id}/review?error=bad-form`);
+    assert.equal(bad.headers.get('location'), `/proposals/${p.id}/review?error=bad-form#approval`);
 
     const ok = await postApproval(request(form, cookie));
     assert.equal(ok.status, 303);
-    assert.equal(ok.headers.get('location'), `/proposals/${p.id}/review?done=approved`);
+    assert.equal(ok.headers.get('location'), `/proposals/${p.id}/review?done=approved#approval`);
     db = openDatabase(join(dir, 'app.sqlite'));
     assert.equal(approvalState(db, p.id).state, 'approved');
     db.close();

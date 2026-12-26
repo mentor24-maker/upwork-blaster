@@ -25,17 +25,18 @@ export async function POST(request: Request): Promise<Response> {
     if (form.get('confirm') !== '1') return back('error=not-confirmed');
     const entry = id === null ? undefined : getEntry(appDatabase(), id);
     if (id === null || !removeEntry(appDatabase(), id)) return back('error=not-found');
-    return back(`removed=1&project=${encodeURIComponent(entry?.project.slice(0, 200) ?? '')}`);
+    return back(`removed=1&project=${encodeURIComponent(entry?.project.slice(0, 200) ?? '')}#portfolio-entries`);
   }
 
   const read = readPortfolioForm(form);
   if (action === 'update') {
     if (id === null) return back('error=not-found');
-    if (!read.ok) return back(`error=${read.error}&id=${id}`);
+    if (!read.ok) return back(`error=${read.error}&id=${id}#entry-${id}`);
     if (!updateEntry(appDatabase(), id, read.entry)) return back('error=not-found');
-    return back(`saved=${id}`);
+    return back(`saved=${id}#entry-${id}`);
   }
 
-  if (!read.ok) return back(`error=${read.error}`);
-  return back(`saved=${addEntry(appDatabase(), read.entry)}`);
+  if (!read.ok) return back(`error=${read.error}#add-entry`);
+  const added = addEntry(appDatabase(), read.entry);
+  return back(`saved=${added}#entry-${added}`);
 }

@@ -12,14 +12,14 @@ export async function POST(request: Request): Promise<Response> {
   try {
     form = await request.formData();
   } catch {
-    return redirect('/jobs/new?error=no-url', 303);
+    return redirect('/jobs/new?error=no-url#new-job-form', 303);
   }
   const read = readJobForm(form);
-  if (!read.ok) return redirect(`/jobs/new?error=${read.error}`, 303);
+  if (!read.ok) return redirect(`/jobs/new?error=${read.error}#new-job-form`, 303);
 
   const db = appDatabase();
   const saved = saveJob(db, read.job);
-  if (!saved.ok) return redirect(`/jobs/new?error=duplicate&existing=${saved.existingId}`, 303);
+  if (!saved.ok) return redirect(`/jobs/new?error=duplicate&existing=${saved.existingId}#new-job-form`, 303);
   // The AI fills in the fields he left blank (task 2.4). The job is already
   // saved: if the AI cannot read it, the job page says why and nothing is lost.
   await fillJobFromPost(db, saved.id);

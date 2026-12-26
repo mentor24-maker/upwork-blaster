@@ -28,18 +28,18 @@ export async function POST(request: Request): Promise<Response> {
 
   if (action.kind === 'answer') {
     const ok = answerQuestion(db, action.proposalId, action.questionId, action.answer);
-    return redirect(ok ? `${back}?saved=answer&q=${action.questionId}#q-${action.questionId}` : `${back}?error=bad-form`, 303);
+    return redirect(ok ? `${back}?saved=answer&q=${action.questionId}#q-${action.questionId}` : `${back}?error=bad-form#q-${action.questionId}`, 303);
   }
   if (action.kind === 'add-question') {
     const ok = addQuestion(db, action.proposalId, action.question);
-    return redirect(ok ? `${back}?saved=question#questions` : `${back}?error=too-many`, 303);
+    return redirect(ok ? `${back}?saved=question#questions` : `${back}?error=too-many#questions`, 303);
   }
   if (action.kind === 'edit-draft') {
-    if (!saveDraft(db, action.proposalId, action.draft)) return redirect(`${back}?error=bad-form`, 303);
+    if (!saveDraft(db, action.proposalId, action.draft)) return redirect(`${back}?error=bad-form#draft`, 303);
     // The claim check runs on every save: the page it lands on says at once whether it is clear.
     const flagged = proposalFlags(db, action.proposalId).length > 0;
     return redirect(`${back}?saved=${flagged ? 'draft-flagged' : 'draft'}#draft`, 303);
   }
   await writeDraft(db, action.proposalId);
-  return redirect(back, 303);
+  return redirect(`${back}#draft`, 303);
 }
