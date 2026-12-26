@@ -35,7 +35,7 @@ import { ordersIn } from './orders.ts';
 import { logJobActivity } from './activity.ts';
 
 /** Which rules scored a job; change it whenever the rules below change. */
-export const SCORER_VERSION = 'rules-2';
+export const SCORER_VERSION = 'rules-3';
 
 /** What an unknown fact scores: the middle, neither for nor against the job. */
 export const NEUTRAL = 50;
@@ -373,7 +373,10 @@ export function budgetAmounts(budget: string): number[] {
     'i',
   );
   const m = budget.match(bare);
-  return m ? toAmounts(m) : [];
+  if (!m) return [];
+  // "1.500" with no "$" is a thousands dot (1,500), not $1.50: leave it unread.
+  if ([m[1], m[3]].some((d) => d !== undefined && /\.\d{3}$/.test(d))) return [];
+  return toAmounts(m);
 }
 
 function scoreBudget(job: Pick<SavedJob, 'budget' | 'jobType'>): Part {

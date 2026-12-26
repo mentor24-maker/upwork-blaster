@@ -242,6 +242,13 @@ test('a budget that is only an amount or a range, with no "$", is read as dollar
   assert.deepEqual(budgetAmounts('800 fixed'), [800]);
 });
 
+test('a no-"$" amount with a thousands dot is left unread, not read as cents', () => {
+  assert.deepEqual(budgetAmounts('1.500'), []);
+  assert.deepEqual(budgetAmounts('1.500-2.500'), []);
+  assert.deepEqual(budgetAmounts('1.5'), [1.5]);
+  assert.deepEqual(budgetAmounts('$1.500'), [1.5], 'with a "$" it is read as typed');
+});
+
 test('numbers in ordinary words and other currencies are not read as dollar amounts', () => {
   assert.deepEqual(budgetAmounts('3-5 days'), []);
   assert.deepEqual(budgetAmounts('$500 for 2 pages'), [500]);
