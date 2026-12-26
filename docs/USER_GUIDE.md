@@ -248,6 +248,15 @@ read**. The **Search Jobs** box above the list filters it as you type
 (Escape or the × clears it), and the arrows in a column heading sort by that
 column. To act on jobs, go to the **Inbox**.
 
+**Score Again:** the circular-arrows icon at the end of a row scores that job
+again with your current preferences. It uses what is already saved, so it
+costs nothing. Press it when a job was scored under older rules. The message
+at the top names the job and its old and new score (for example *Scored "Bakery
+site" again: 45, now 60.*), and says so when the score did not change, when
+the job is now set apart, or when scoring failed (the old score stays). Old
+scores are kept as history, and a decision you already made on the job does not
+change.
+
 ### Inbox
 
 **What it is for:** deciding which jobs to chase. Your saved jobs are shown

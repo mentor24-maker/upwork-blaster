@@ -691,6 +691,46 @@ export function scoreJobAndRecord(db: DatabaseSync, opportunityId: number): stri
   return problem;
 }
 
+/** What pressing Score Again did, in a form the jobs page turns into one message. */
+export type ScoreAgain =
+  | { result: 'not-found' }
+  | { result: 'failed'; was: ScoreState; problem: string }
+  | { result: 'scored'; was: ScoreState; now: ScoreState };
+
+/** A job's score as the message names it: a number, set apart, or none yet. */
+export type ScoreState = number | 'apart' | 'none';
+
+const stateOf = (e: Pick<SavedEvaluation, 'excluded' | 'score'> | undefined): ScoreState =>
+  !e ? 'none' : e.excluded || e.score === null ? 'apart' : e.score;
+
+/**
+ * Score a saved job again with the preferences in force (UB-43), from the
+ * fields already saved: no AI, no cost. The new score is added as a new row
+ * (the newest counts, the old stays as history). A failure keeps the old
+ * score in force and is recorded on the job, as at the first scoring. Only
+ * the score and `scoring_problem` change: a decision, a proposal, or a
+ * Pipeline place is never touched.
+ */
+export function scoreAgain(db: DatabaseSync, opportunityId: number): ScoreAgain {
+  if (!getJob(db, opportunityId)) return { result: 'not-found' };
+  // All or nothing: the new score and the job's `scoring_problem` are saved together,
+  // so an error that escapes also undoes the new score, and the old one stays in force.
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const was = stateOf(latestEvaluation(db, opportunityId));
+    const problem = scoreJobAndRecord(db, opportunityId);
+    const out: ScoreAgain =
+      problem !== null
+        ? { result: 'failed', was, problem }
+        : { result: 'scored', was, now: stateOf(latestEvaluation(db, opportunityId)) };
+    db.exec('COMMIT');
+    return out;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
 /** The score in force for a job: its newest. */
 export function latestEvaluation(db: DatabaseSync, opportunityId: number): SavedEvaluation | undefined {
   const row = db.prepare(`${SELECT} WHERE opportunity_id = ? ORDER BY id DESC LIMIT 1`).get(opportunityId);

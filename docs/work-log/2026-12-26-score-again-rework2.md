@@ -1,0 +1,3 @@
+## 2026-12-26 — Make Score Again all-or-nothing and keep decision buttons on set-aside jobs
+
+Two more things the review found in the Score Again button. First, saving a new score and noting on the job that scoring went fine were two separate steps, so if only the second failed, the job kept a new score while the page said nothing had changed. They now happen together: if anything goes wrong, the new score is undone and the old one stays. Second, a job you had decided to pursue, then set apart by a new exclusion, showed its decision but no buttons, so it could not be passed or revisited. It now shows Pursue, Pass and Revisit again. Both have tests.

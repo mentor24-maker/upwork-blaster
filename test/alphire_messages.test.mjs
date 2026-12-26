@@ -327,3 +327,22 @@ test('A narrow screen keeps a jump clear of the taller strip, and the add-questi
   assert.match(page, /<form id="add-question"/);
   assert.match(page, /name="question" maxLength=\{MAX_QUESTION\} required/);
 });
+
+test('Saved Jobs: Score Again names the job and its old and new score, for each way it can end (UB-43)', () => {
+  const strip = (a, title) => jobsStrip({ saved: undefined, demo: undefined, error: undefined, ...a }, undefined, title);
+  assert.deepEqual(strip({ scored: '4', was: '45', now: '60' }, 'Bakery site'), { kind: 'success', text: 'Scored “Bakery site” again: 45, now 60.' });
+  assert.deepEqual(strip({ scored: '4', was: '45', now: '45' }, 'Bakery site'), { kind: 'success', text: 'Scored “Bakery site” again: 45, no change.' });
+  assert.match(strip({ scored: '4', was: '45', now: 'apart' }, 'Bakery site').text, /45, now set apart: it matches something you do not take\.$/);
+  assert.match(strip({ scored: '4', was: 'none', now: '60' }, 'Bakery site').text, /no score yet, now 60\.$/);
+  const failed = strip({ scored: '4', was: '45', error: 'score-failed' }, 'Bakery site');
+  assert.equal(failed.kind, 'error');
+  assert.match(failed.text, /failed, so its old score stays \(45\)\. Press Score Again to try once more\./);
+  const neverScored = strip({ scored: '4', was: 'none', error: 'score-failed' }, 'Bakery site');
+  assert.match(neverScored.text, /failed, so it still has no score\. Press Score Again/);
+  assert.doesNotMatch(neverScored.text, /old score stays/);
+  assert.match(strip({ error: 'score-not-saved' }).text, /could not be saved.*Nothing about the job changed/);
+  assert.equal(strip({ scored: '4', was: 'junk', now: '60' }, 'Bakery site'), null, 'a made-up address shows nothing');
+  assert.equal(strip({ scored: '4', was: '45', now: '60' }, undefined), null, 'a job that is gone shows nothing');
+  assert.equal(strip({ error: 'not-found' }).kind, 'error');
+  for (const p of ['scored', 'was', 'now']) assert.ok(RESULT_PARAMS.includes(p), `${p} leaves the address once shown`);
+});
