@@ -286,7 +286,7 @@ test('the strip sends nothing but its own rules to the browser (the database mus
   for (const m of strip.matchAll(/from '([^']+)'/g)) assert.match(m[1], /^(react|\.\.\/lib\/message_rules\.ts)$/, `the strip imports ${m[1]}`);
   assert.doesNotMatch(read('lib/message_rules.ts'), /^import\s/m, 'message_rules.ts imports nothing');
   const dialog = read('app/confirm_dialog.tsx');
-  for (const m of dialog.matchAll(/from '([^']+)'/g)) assert.equal(m[1], 'react');
+  for (const m of dialog.matchAll(/from '([^']+)'/g)) assert.match(m[1], /^(react|lucide-react)$/, `the dialog imports ${m[1]}`);
 });
 
 test('Pipeline: an empty column never says "yet", and Sent says how a job gets there', () => {

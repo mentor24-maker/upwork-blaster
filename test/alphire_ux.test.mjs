@@ -289,12 +289,26 @@ export function buttonTags(text) {
   ];
 }
 const KINDS = ['btn-primary', 'btn-save', 'btn-danger'];
+// Controls that are not one of the four kinds, each with its reason (Alphire UX 3.11).
+export const NOT_A_KIND = {
+  'icon-btn': 'a square icon button: a row action (3.8, 3.10) or the table search\'s clear control; the icon has an aria-label',
+  'sort-btn': 'the sort button inside a table heading (8.7); it takes the heading\'s colours and shows a focus ring',
+};
 const kindProblem = (tag) => {
   const classes = (tag.match(/class(?:Name)?(?:=|:\s*)(?:\{?\s*)?['"]([^'"]*)['"]/) ?? [])[1];
+  if (classes && Object.keys(NOT_A_KIND).some((k) => classes.split(/\s+/).includes(k))) {
+    return /aria-label=|\bsort-btn\b/.test(tag) ? null : 'an icon button needs an aria-label';
+  }
   if (!classes || !/(?:^|\s)btn(?:\s|$)/.test(classes)) return 'has no kind (class "btn" plus at most one of btn-primary, btn-save, btn-danger)';
   if (KINDS.filter((k) => classes.split(/\s+/).includes(k)).length > 1) return 'has two kinds';
   return null;
 };
+
+test('an icon button or a sort button is listed, not a kind, and an icon needs its label (Alphire UX 3.8, 3.11)', () => {
+  assert.equal(kindProblem('<button type="button" className="icon-btn" aria-label="Clear the search">'), null);
+  assert.equal(kindProblem('<button type="button" className="sort-btn" onClick={x}>'), null);
+  assert.equal(kindProblem('<button type="button" className="icon-btn">'), 'an icon button needs an aria-label');
+});
 
 test('the check for a button with no kind sees one', () => {
   assert.equal(kindProblem('<button type="submit">'), 'has no kind (class "btn" plus at most one of btn-primary, btn-save, btn-danger)');

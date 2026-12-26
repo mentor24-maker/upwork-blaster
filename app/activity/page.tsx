@@ -1,5 +1,7 @@
 import { appDatabase } from '../../lib/app_db.ts';
 import { activityCount, activityLines, DEFAULT_LIMIT } from '../../lib/activity.ts';
+import { ArrowUpRight } from 'lucide-react';
+import { DataTable } from '../data_table.tsx';
 import { PageTop } from '../page_top.tsx';
 
 // The activity log: what you and the AI did, newest first, in Mountain time
@@ -18,18 +20,35 @@ export default function ActivityPage() {
       {lines.length === 0 ? (
         <p>Nothing has happened yet.</p>
       ) : (
-        <ol className="plain-list">
-          {lines.map((l) => (
-            <li key={l.id} data-activity={l.id} className="row-item slim">
-              <div className="muted">
-                {l.when} · {l.who}
-              </div>
-              <div className="wrap-anywhere">
-                {l.what} {l.link ? <a href={l.link}>Open</a> : null}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <DataTable
+          caption="Activity log, newest first"
+          searchLabel="Search Activity"
+          searchNote={
+            total > lines.length
+              ? `Search covers the newest ${lines.length} of ${total} lines shown here, not the older ones.`
+              : 'Search covers every line in the log.'
+          }
+          columns={[
+            { key: 'when', label: 'When (Mountain Time)', sortable: true },
+            { key: 'who', label: 'Who', sortable: true },
+            { key: 'what', label: 'What Happened' },
+          ]}
+          rows={lines.map((l) => ({
+            id: `activity-${l.id}`,
+            text: `${l.when} ${l.who} ${l.what}`,
+            sort: { when: l.id, who: l.who },
+            cells: {
+              when: l.when,
+              who: l.who,
+              what: <span data-activity={l.id}>{l.what}</span>,
+            },
+            actions: l.link ? (
+              <a href={l.link} className="icon-btn" aria-label={`Open what this line is about: ${l.what}`}>
+                <ArrowUpRight size={16} strokeWidth={1} aria-hidden="true" />
+              </a>
+            ) : undefined,
+          }))}
+        />
       )}
       {total > lines.length ? (
         <p className="muted">
