@@ -58,7 +58,10 @@ export function DataTable({
   const queryNow = useRef(query);
   queryNow.current = query;
   const hasActions = rows.some((r) => r.actions || r.detail);
-  const shown = sortRows(matchRows(rows, query), sortBy, direction);
+  // Rows a search does not match stay on the page, hidden, so an open edit form keeps what was typed in it.
+  const matching = new Set(matchRows(rows, query).map((r) => r.id));
+  const ordered = sortRows(rows, sortBy, direction);
+  const shownCount = matching.size;
 
   // A link to one row (`/jobs#job-12`) must land on it: clear a search that hides it, then scroll to it.
   useEffect(() => {
@@ -117,7 +120,7 @@ export function DataTable({
             </button>
           ) : null}
           <span className="muted" aria-live="polite">
-            {shown.length} of {rows.length} shown
+            {shownCount} of {rows.length} shown
           </span>
         </div>
       ) : null}
@@ -151,13 +154,16 @@ export function DataTable({
             </tr>
           </thead>
           <tbody>
-            {shown.map((r) => {
+            {ordered.map((r) => {
               const open = opened.has(r.id);
+              const hidden = !matching.has(r.id);
               return (
                 <Fragment key={r.id}>
-                  <tr id={r.id}>
+                  <tr id={r.id} hidden={hidden}>
                     {columns.map((c) => (
-                      <td key={c.key}>{r.cells[c.key]}</td>
+                      <td key={c.key} className={`col-${c.key}`}>
+                        {r.cells[c.key]}
+                      </td>
                     ))}
                     {hasActions ? (
                       <td>
@@ -180,7 +186,7 @@ export function DataTable({
                     ) : null}
                   </tr>
                   {r.detail ? (
-                    <tr className="row-more" id={`${r.id}-more`}>
+                    <tr className="row-more" id={`${r.id}-more`} hidden={hidden}>
                       <td colSpan={columns.length + (hasActions ? 1 : 0)}>
                         <details open={open} onToggle={(e) => toggle(r.id, e.currentTarget.open)}>
                           <summary>{r.detail.summary}</summary>
@@ -192,7 +198,7 @@ export function DataTable({
                 </Fragment>
               );
             })}
-            {shown.length === 0 ? (
+            {shownCount === 0 ? (
               <tr>
                 <td colSpan={columns.length + (hasActions ? 1 : 0)} className="muted">
                   {nothingFound}

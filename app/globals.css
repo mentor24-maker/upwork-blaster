@@ -962,6 +962,15 @@ main [id] {
   min-width: 10rem;
 }
 
+/* Long prose and link columns keep a readable width; the table's own frame scrolls instead (Alphire UX 8.4). */
+.data-table td.col-features {
+  min-width: 16rem;
+}
+
+.data-table td.col-links {
+  min-width: 12rem;
+}
+
 .data-table td p,
 .data-table td strong,
 .data-table td a,
@@ -988,6 +997,10 @@ main [id] {
 
 .data-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.data-table tr[hidden] {
+  display: none;
 }
 
 .data-table .row-more td {

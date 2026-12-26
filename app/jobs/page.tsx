@@ -1,5 +1,6 @@
 import { appDatabase } from '../../lib/app_db.ts';
 import { listJobs, type SavedJob } from '../../lib/jobs.ts';
+import { budgetAmounts } from '../../lib/score.ts';
 import { jobsStrip } from '../../lib/messages.ts';
 import { MessageStrip } from '../message_strip.tsx';
 import { ExternalLink } from 'lucide-react';
@@ -34,7 +35,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             { key: 'title', label: 'Title', sortable: true },
             { key: 'budget', label: 'Budget', sortable: true },
             { key: 'type', label: 'Type', sortable: true },
-            { key: 'posted', label: 'Posted', sortable: true },
+            { key: 'posted', label: 'Posted' },
             { key: 'connects', label: 'Connects', sortable: true },
             { key: 'client', label: 'Client', sortable: true },
             { key: 'saved', label: 'Saved (Mountain Time)', sortable: true },
@@ -46,9 +47,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               .join(' '),
             sort: {
               title: j.title,
-              budget: j.budget,
+              budget: j.budget ? (budgetAmounts(j.budget)[0] ?? null) : null,
               type: j.jobType,
-              posted: j.postedAt,
               connects: j.connectsCost,
               client: j.client,
               saved: j.createdAt,
@@ -56,7 +56,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             cells: {
               title: (
                 <>
-                  <strong>{j.title}</strong>
+                  <a href={j.url} target="_blank" rel="noreferrer noopener">
+                    <strong>{j.title}</strong>
+                  </a>
                   {j.extractionProblem ? (
                     <div className="error-text">
                       The AI could not read this post ({j.extractionProblem}). Blank fields stay unknown.
