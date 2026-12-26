@@ -4,6 +4,7 @@ import { openDatabase, runMigrations } from '../lib/db.ts';
 import { getJob, saveJob } from '../lib/jobs.ts';
 import { savePreferences, DEFAULT_SETTINGS, DEFAULT_WEIGHTS } from '../lib/preferences.ts';
 import { addEntry } from '../lib/portfolio.ts';
+import { recordDecision } from '../lib/inbox.ts';
 import {
   budgetAmounts,
   evaluateJob,
@@ -451,13 +452,14 @@ test('Score Again: pressed twice with nothing changed, the score is the same', (
 
 test('Score Again: a job that now matches an exclusion is set apart', () => {
   const db = freshDb();
-  const j = makeSaved(db, { description: 'We need a dashboard in Next.js. The post forbids AI tools.' });
+  const j = makeSaved(db, { description: 'We need a dashboard in Next.js. No AI tools of any kind.' });
   wrongScore(db, j.id, 60);
   savePreferences(db, settings({ exclusions: ['The post forbids AI tools'] }));
+  assert.equal(findExclusions(getJob(db, j.id), settings({ exclusions: ['The post forbids AI tools'] })).exclusions.length, 1, 'the job really matches the exclusion');
   const out = scoreAgain(db, j.id);
   assert.equal(out.result, 'scored');
   assert.equal(out.was, 60);
-  assert.equal(typeof out.now === 'number' || out.now === 'apart', true);
+  assert.equal(out.now, 'apart');
 });
 
 test('Score Again: a job never scored says so, and a missing job is refused', () => {
@@ -483,10 +485,31 @@ test('Score Again: a failure keeps the old score in force and is recorded on the
 
 test('Score Again: a decision, a proposal and a Pipeline place are not touched', () => {
   const db = freshDb();
+  const j = makeSaved(db, { description: 'We need a dashboard in Next.js. No AI tools of any kind.' });
+  const decision = recordDecision(db, j.id, 'pursue', 'Fits.');
+  assert.ok(decision, 'a decision was recorded');
+  db.prepare(`INSERT INTO proposal (opportunity_id, draft) VALUES (?, 'A made-up draft.')`).run(j.id);
+  const proposalId = db.prepare('SELECT id FROM proposal WHERE opportunity_id = ?').get(j.id).id;
+  db.prepare(`INSERT INTO pipeline_move (proposal_id, status) VALUES (?, 'replied')`).run(proposalId);
+  const rows = () => ({
+    decision: db.prepare('SELECT * FROM decision ORDER BY id').all(),
+    proposal: db.prepare('SELECT * FROM proposal ORDER BY id').all(),
+    pipeline: db.prepare('SELECT * FROM pipeline_move ORDER BY id').all(),
+  });
+  const before = rows();
+  assert.equal(before.decision.length, 1);
+  assert.equal(before.proposal.length, 1);
+  assert.equal(before.pipeline.length, 1);
+  // Even when the job now matches an exclusion and is set apart.
+  savePreferences(db, settings({ exclusions: ['The post forbids AI tools'] }));
+  assert.equal(scoreAgain(db, j.id).now, 'apart');
+  assert.deepEqual(rows(), before);
+});
+
+test('Score Again: if recording the failure fails too, the route can catch it', () => {
+  const db = freshDb();
   const j = makeSaved(db);
-  const tables = ['decision', 'proposal'];
-  const count = () => tables.map((t) => db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n);
-  const before = count();
-  scoreAgain(db, j.id);
-  assert.deepEqual(count(), before);
+  db.exec(`CREATE TRIGGER refuse_score BEFORE INSERT ON evaluation BEGIN SELECT RAISE(ABORT, 'scoring is down'); END`);
+  db.exec(`CREATE TRIGGER refuse_update BEFORE UPDATE ON opportunity BEGIN SELECT RAISE(ABORT, 'disk is full'); END`);
+  assert.throws(() => scoreAgain(db, j.id), /disk is full/);
 });

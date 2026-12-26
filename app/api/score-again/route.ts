@@ -19,7 +19,14 @@ export async function POST(request: Request): Promise<Response> {
     // fall through: no job named
   }
   if (typeof id !== 'string' || !/^\d{1,12}$/.test(id)) return redirect('/jobs?error=bad-score', 303);
-  const out = scoreAgain(appDatabase(), Number(id));
+  let out: ReturnType<typeof scoreAgain>;
+  try {
+    out = scoreAgain(appDatabase(), Number(id));
+  } catch (err) {
+    // Even recording the failure failed (database locked, disk full): say so in plain words.
+    console.error(`Score Again for job ${id} could not be saved:`, err instanceof Error ? err.message : err);
+    return redirect(`/jobs?error=score-not-saved#job-${id}`, 303);
+  }
   if (out.result === 'not-found') return redirect('/jobs?error=not-found', 303);
   const here = `scored=${id}&was=${out.was}`;
   if (out.result === 'failed') return redirect(`/jobs?${here}&error=score-failed#job-${id}`, 303);

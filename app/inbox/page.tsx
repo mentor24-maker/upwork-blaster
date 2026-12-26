@@ -185,6 +185,7 @@ export default async function InboxPage({
                     Excluded by “{e.rule}”: {e.evidence}
                   </div>
                 ))}
+                <Decision card={c} proposals={proposals} />
                 <Facts job={c.job} />
               </li>
             ))}

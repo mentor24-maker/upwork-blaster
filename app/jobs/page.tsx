@@ -1,6 +1,6 @@
 import { appDatabase } from '../../lib/app_db.ts';
 import { listJobs, type SavedJob } from '../../lib/jobs.ts';
-import { budgetAmounts } from '../../lib/score.ts';
+import { budgetAmounts, latestEvaluations } from '../../lib/score.ts';
 import { jobsStrip } from '../../lib/messages.ts';
 import { MessageStrip } from '../message_strip.tsx';
 import { ExternalLink, RefreshCw } from 'lucide-react';
@@ -16,7 +16,10 @@ const savedAt = (iso: string) =>
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ saved?: string | string[]; demo?: string | string[]; error?: string | string[]; scored?: string | string[]; was?: string | string[]; now?: string | string[] }> }) {
   const { saved, demo, error, scored, was, now } = await searchParams;
-  const jobs = listJobs(appDatabase());
+  const db = appDatabase();
+  const jobs = listJobs(db);
+  // Jobs that still have a score in force, so a failed re-score can say the earlier score counts.
+  const scoreInForce = new Set(latestEvaluations(db).map((e) => e.opportunityId));
   const savedJob = typeof saved === 'string' ? jobs.find((j) => String(j.id) === saved) : undefined;
   const scoredJob = typeof scored === 'string' ? jobs.find((j) => String(j.id) === scored) : undefined;
   const message = jobsStrip({ saved, demo, error, scored, was, now }, savedJob?.title, scoredJob?.title);
@@ -64,7 +67,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
                     </div>
                   ) : null}
                   {j.scoringProblem ? (
-                    <div className="error-text">This job is not scored: scoring it failed ({j.scoringProblem}).</div>
+                    <div className="error-text">
+                      {scoreInForce.has(j.id)
+                        ? `Scoring it again failed (${j.scoringProblem}). Its earlier score still counts.`
+                        : `This job is not scored: scoring it failed (${j.scoringProblem}).`}
+                    </div>
                   ) : null}
                 </>
               ),

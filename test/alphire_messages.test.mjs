@@ -337,6 +337,10 @@ test('Saved Jobs: Score Again names the job and its old and new score, for each 
   const failed = strip({ scored: '4', was: '45', error: 'score-failed' }, 'Bakery site');
   assert.equal(failed.kind, 'error');
   assert.match(failed.text, /failed, so its old score stays \(45\)\. Press Score Again to try once more\./);
+  const neverScored = strip({ scored: '4', was: 'none', error: 'score-failed' }, 'Bakery site');
+  assert.match(neverScored.text, /failed, so it still has no score\. Press Score Again/);
+  assert.doesNotMatch(neverScored.text, /old score stays/);
+  assert.match(strip({ error: 'score-not-saved' }).text, /could not be saved.*Nothing about the job changed/);
   assert.equal(strip({ scored: '4', was: 'junk', now: '60' }, 'Bakery site'), null, 'a made-up address shows nothing');
   assert.equal(strip({ scored: '4', was: '45', now: '60' }, undefined), null, 'a job that is gone shows nothing');
   assert.equal(strip({ error: 'not-found' }).kind, 'error');

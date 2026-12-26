@@ -63,6 +63,8 @@ export function signInStrip(error: Param, configured: boolean): Message | null {
 const JOBS_ERRORS: Record<string, string> = {
   'bad-mode': 'The mode switch did not say Demo or Manual, so nothing changed. Press the switch again.',
   'bad-score': 'That button did not say which job to score again, so nothing changed. Reload Saved Jobs and press it again.',
+  'score-not-saved':
+    'Scoring again could not be saved, because the database would not take the change. Nothing about the job changed. Try again in a moment, and if it keeps happening check the disk space.',
   'not-found': 'That job is no longer saved, so it was not scored again. Reload Saved Jobs to see the jobs that are left.',
 };
 
@@ -80,7 +82,9 @@ function scoredMessage(a: { scored?: Param; was?: Param; now?: Param; error?: Pa
   if (was === null) return null;
   if (one(a.error) === 'score-failed') {
     return problem(
-      `Scoring ${quote(title)} again failed, so its old score stays (${was}). Press Score Again to try once more.`,
+      was === 'no score yet'
+        ? `Scoring ${quote(title)} again failed, so it still has no score. Press Score Again to try once more.`
+        : `Scoring ${quote(title)} again failed, so its old score stays (${was}). Press Score Again to try once more.`,
     );
   }
   const now = scoreWords(one(a.now));
