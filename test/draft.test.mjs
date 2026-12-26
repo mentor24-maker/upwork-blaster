@@ -306,6 +306,13 @@ test('the workspace form saves an answer, adds a question by hand, and refuses a
     assert.equal(r2.headers.get('location'), `/proposals/${p.id}?saved=question#questions`);
     assert.equal((await post({ proposal: String(p.id), action: 'approve' })).headers.get('location'), `/proposals/${p.id}?error=bad-form`, 'there is no approve here');
     assert.equal((await post({ proposal: String(p.id), action: 'answer', question_id: '99999', answer: 'x' })).headers.get('location'), `/proposals/${p.id}?error=bad-form#q-99999`);
+    // A blank or over-long box lands back by that box, with its own message (not the top of the page).
+    const loc = async (obj) => (await post({ proposal: String(p.id), ...obj })).headers.get('location');
+    assert.equal(await loc({ action: 'add-question', question: '   ' }), `/proposals/${p.id}?error=blank-question#add-question`);
+    assert.equal(await loc({ action: 'add-question', question: 'x'.repeat(501) }), `/proposals/${p.id}?error=long-question#add-question`);
+    assert.equal(await loc({ action: 'edit-draft', draft: ' ' }), `/proposals/${p.id}?error=blank-draft#draft`);
+    assert.equal(await loc({ action: 'edit-draft', draft: 'x'.repeat(10_001) }), `/proposals/${p.id}?error=long-draft#draft`);
+    assert.equal(await loc({ action: 'answer', question_id: String(q), answer: 'x'.repeat(5_001) }), `/proposals/${p.id}?error=long-answer#q-${q}`);
     assert.equal((await post({ proposal: '99999', action: 'retry-draft' })).headers.get('location'), '/inbox?error=not-found');
 
     const db = openDatabase(join(dir, 'app.sqlite'));

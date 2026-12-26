@@ -84,7 +84,7 @@ are the next ticket of the series; until then their design is as it was.
 | 7.2 After a Save, a small card | Met in look and time (three seconds, nothing to close); the page does not jump, see the exception below |
 | 7.3 An error says what happened and what to do | Met on every screen |
 | 7.4 An empty list says what it holds and why it is empty | Met: Saved Jobs, Inbox, Portfolio, and each Pipeline column (the bare “None.” is gone) |
-| 9.1 to 9.3 Dialog | Met: `app/confirm_dialog.tsx`, as wide as its text (at most 56ch of text, at most 75vw), white, closes with Cancel, its corner × and Escape. Only its red Remove takes anything away |
+| 9.1 to 9.3 Dialog | Met: `app/confirm_dialog.tsx`, as wide as its text (at most 56ch of text, at most 75vw including its padding, so it fits a phone), white, closes with Cancel, its corner × and Escape. Only its red Remove takes anything away |
 | 6.10 Label wrapping setting | Not built: the forms use the default, Up to Two Lines, by letting a label wrap between words |
 
 ### Exception: the Demo banner
@@ -120,7 +120,10 @@ question they were working on (the address carries `#job-…`, `#q-…` or
 `#draft`), and the strip, drawn first in the page, sticks to the top of the
 window so it is in view there. A jump to the top on every row save was sent
 back on Spirality. The strip is still in normal flow and never covers the
-work: anchored places keep a margin below it (`scroll-margin-top`).
+work: anchored places keep a margin below it (`scroll-margin-top`), taller on
+a narrow screen where the strip wraps to more lines. After a Pass on the Inbox
+the reader lands on the job that takes the passed one's place (the closed
+Passed list would open and carry them to the bottom).
 
 ### Exception: Copy's result stays beside its button
 

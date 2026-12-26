@@ -865,11 +865,19 @@ main [id] {
   scroll-margin-top: 4rem;
 }
 
+/* On a narrow screen the strip wraps to more lines, so the margin grows with it. */
+@media (max-width: 40rem) {
+  main [id] {
+    scroll-margin-top: 9rem;
+  }
+}
+
 /* The confirm dialog (Alphire UX 9.1 to 9.3): as wide as its text, white, closes with its corner × and Escape. */
 .confirm-dialog {
+  box-sizing: border-box;
   width: max-content;
-  min-width: min(22rem, 100%);
-  max-width: min(75vw, 100%);
+  min-width: min(22rem, 75vw);
+  max-width: 75vw;
   padding: var(--space-6);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-container);

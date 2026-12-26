@@ -7,7 +7,7 @@
 import { appDatabase } from '../../../lib/app_db.ts';
 import { openProposal } from '../../../lib/draft.ts';
 import { redirect } from '../../../lib/gate.ts';
-import { readDecisionForm, recordDecision } from '../../../lib/inbox.ts';
+import { jobAfterPass, readDecisionForm, recordDecision } from '../../../lib/inbox.ts';
 
 export async function POST(request: Request): Promise<Response> {
   let form: FormData;
@@ -19,8 +19,11 @@ export async function POST(request: Request): Promise<Response> {
   const read = readDecisionForm(form);
   if (!read) return redirect('/inbox?error=bad-decision', 303);
   const db = appDatabase();
+  // After a Pass the job moves into the closed Passed list, so the reader lands on the job that takes its place.
+  const next = read.decision === 'pass' ? jobAfterPass(db, read.opportunityId) : null;
   const saved = recordDecision(db, read.opportunityId, read.decision, read.reason);
   if (!saved) return redirect('/inbox?error=not-found', 303);
+  if (saved.decision === 'pass') return redirect(`/inbox?decided=${saved.id}${next === null ? '' : `#job-${next}`}`, 303);
   if (saved.decision !== 'pursue') return redirect(`/inbox?decided=${saved.id}#job-${saved.opportunityId}`, 303);
 
   // The decision is kept either way. A failed AI call is recorded on the

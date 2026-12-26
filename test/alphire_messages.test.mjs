@@ -190,7 +190,11 @@ test('Proposal workspace: a save names its question, and a flagged draft points 
   assert.equal(flagged.kind, 'info');
   assert.match(flagged.text, /Blocks approval/);
   assert.match(proposalStrip({ error: 'too-many' }).text, /at most 20 questions/);
-  assert.match(proposalStrip({ error: 'bad-form' }).text, /Nothing was saved\. Shorten the text/);
+  assert.match(proposalStrip({ error: 'bad-form' }).text, /Nothing was saved\. Reload this screen/);
+  // Blank text has its own message for each box, and each names the button that is on the screen.
+  assert.match(proposalStrip({ error: 'blank-question' }).text, /question box was empty.*press Add\./);
+  assert.match(proposalStrip({ error: 'blank-draft' }).text, /draft box was empty.*press Save Draft\./);
+  for (const code of ['long-question', 'long-draft', 'long-answer']) assert.match(proposalStrip({ error: code }).text, /longer than/);
 });
 
 test('Final review: each result names its job, and each refusal says what to do', () => {
@@ -272,7 +276,7 @@ test('Remove asks in one shared dialog that names the entry; only Remove takes i
   assert.doesNotMatch(page, /name="confirm"/, 'the checkbox is gone');
   assert.doesNotMatch(page, /Yes, Remove This Entry for Good/);
   const css = read('app/globals.css');
-  assert.match(css, /\.confirm-dialog\s*\{[^}]*width:\s*max-content;[^}]*min-width:\s*min\([^)]*\);[^}]*max-width:\s*min\(75vw, 100%\);[^}]*background:\s*var\(--bg-surface\)/);
+  assert.match(css, /\.confirm-dialog\s*\{[^}]*box-sizing:\s*border-box;[^}]*width:\s*max-content;[^}]*min-width:\s*min\([^)]*\);[^}]*max-width:\s*75vw;[^}]*background:\s*var\(--bg-surface\)/);
   assert.match(css, /\.dialog-text\s*\{[^}]*max-width:\s*56ch/);
 });
 
@@ -296,7 +300,8 @@ test('Every redirect after a form keeps the reader by their work (Alphire UX 7.2
   assert.match(route('decisions'), /decided=\$\{saved\.id\}#job-\$\{saved\.opportunityId\}/);
   assert.match(route('decisions'), /error=no-workspace#job-/);
   const proposals = route('proposals');
-  assert.match(proposals, /error=too-many#questions/);
+  assert.match(proposals, /error=too-many#add-question/);
+  assert.match(proposals, /error=\$\{problem\.error\}#\$\{problem\.anchor\}/);
   assert.match(proposals, /error=bad-form#q-\$\{action\.questionId\}/);
   assert.match(proposals, /redirect\(`\$\{back\}#draft`/);
   const portfolio = route('portfolio');
@@ -313,4 +318,12 @@ test('The confirm dialog keeps the browser’s own fixed position and leaves roo
   const block = css.match(/\.confirm-dialog \{[^}]*\}/)[0];
   assert.doesNotMatch(block, /position:\s*relative/);
   assert.match(css, /\.confirm-dialog h2 \{[^}]*padding-right/);
+});
+
+test('A narrow screen keeps a jump clear of the taller strip, and the add-question box cannot be sent blank', () => {
+  const css = read('app/globals.css');
+  assert.match(css, /@media \(max-width: 40rem\)\s*\{\s*main \[id\]\s*\{\s*scroll-margin-top:\s*9rem;/);
+  const page = read('app/proposals/[id]/page.tsx');
+  assert.match(page, /<form id="add-question"/);
+  assert.match(page, /name="question" maxLength=\{MAX_QUESTION\} required/);
 });

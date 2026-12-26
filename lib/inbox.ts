@@ -221,3 +221,17 @@ export function readDecisionForm(form: FormLike): { opportunityId: number; decis
   if (typeof id !== 'string' || !/^\d{1,12}$/.test(id) || !isDecision(decision)) return null;
   return { opportunityId: Number(id), decision, reason: typeof reason === 'string' ? reason : null };
 }
+
+/**
+ * The job the reader should land on after passing on `opportunityId`: the one
+ * that takes its place in the page's order (the next job down, or the one
+ * above when it was last). Read BEFORE the pass is recorded. Null when no other
+ * job is left in the queue, or the job is not in it.
+ */
+export function jobAfterPass(db: DatabaseSync, opportunityId: number): number | null {
+  const inbox = buildInbox(db);
+  const order = [...inbox.top, ...inbox.more, ...inbox.excluded, ...inbox.notScored].map((c) => c.job.id);
+  const at = order.indexOf(opportunityId);
+  if (at === -1) return null;
+  return order[at + 1] ?? order[at - 1] ?? null;
+}

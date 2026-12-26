@@ -12,6 +12,7 @@ import { latestEvaluations, scoreJob } from '../lib/score.ts';
 import {
   buildInbox,
   decisionHistory,
+  jobAfterPass,
   latestDecision,
   needOf,
   readDecisionForm,
@@ -204,7 +205,7 @@ test('the buttons’ form post records the decision and nothing else', async () 
     };
     const res = await post({ id: String(id), decision: 'pass', reason: 'Too small' });
     assert.equal(res.status, 303);
-    assert.match(res.headers.get('location'), /^\/inbox\?decided=\d+#job-\d+$/);
+    assert.match(res.headers.get('location'), /^\/inbox\?decided=\d+$/, 'the only job passed: nothing is left to land on, so no anchor');
 
     assert.equal((await post({ id: String(id), decision: 'nope' })).headers.get('location'), '/inbox?error=bad-decision');
     assert.equal((await post({ id: '9999', decision: 'pass' })).headers.get('location'), '/inbox?error=not-found');
@@ -229,4 +230,44 @@ test('the Inbox page and its form post are behind the password', () => {
   body.set('decision', 'pass');
   const post = gate(new Request('http://mac-mini.local:4280/api/decisions', { method: 'POST', body }), ENV);
   assert.equal(post?.status, 401, 'a signed-out form post gets nothing');
+});
+
+test('after a Pass the reader lands on the job that takes its place, never on the closed Passed list', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ub-inbox-pass-'));
+  const saved = process.env.UB_DATA_DIR;
+  process.env.UB_DATA_DIR = dir;
+  try {
+    const setup = openDatabase(join(dir, 'app.sqlite'));
+    runMigrations(setup);
+    savePreferences(setup, SETTINGS);
+    for (let i = 0; i < 4; i++) addJob(setup, { description: STRONG + ` Extra line ${i}.` });
+    const inbox = buildInbox(setup);
+    const order = [...inbox.top, ...inbox.more, ...inbox.excluded, ...inbox.notScored].map((c) => c.job.id);
+    setup.close();
+    assert.equal(order.length, 4);
+
+    const pass = async (id) => {
+      const body = new FormData();
+      body.set('id', String(id));
+      body.set('decision', 'pass');
+      const res = await postDecision(new Request('http://mac-mini.local:4280/api/decisions', { method: 'POST', body }));
+      return res.headers.get('location');
+    };
+    // The third of four: the fourth takes its place.
+    assert.match(await pass(order[2]), new RegExp(`^/inbox\\?decided=\\d+#job-${order[3]}$`));
+    // Now the last of the three left: the one above it.
+    assert.match(await pass(order[3]), new RegExp(`^/inbox\\?decided=\\d+#job-${order[1]}$`));
+    // The first of the two left: the second.
+    assert.match(await pass(order[0]), new RegExp(`^/inbox\\?decided=\\d+#job-${order[1]}$`));
+    // The only one left: nothing to land on, so no anchor.
+    assert.match(await pass(order[1]), /^\/inbox\?decided=\d+$/);
+
+    const db = openDatabase(join(dir, 'app.sqlite'));
+    assert.equal(jobAfterPass(db, order[1]), null, 'a passed job is not in the queue any more');
+    db.close();
+  } finally {
+    if (saved === undefined) delete process.env.UB_DATA_DIR;
+    else process.env.UB_DATA_DIR = saved;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

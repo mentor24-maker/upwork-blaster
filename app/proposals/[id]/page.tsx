@@ -212,12 +212,12 @@ export default async function ProposalPage({
             </li>
           ))}
         </ol>
-        <form method="post" action="/api/proposals">
+        <form id="add-question" method="post" action="/api/proposals">
           <input type="hidden" name="proposal" value={String(proposal.id)} />
           <input type="hidden" name="action" value="add-question" />
           <label className="field">
             <span className="field-label">Add a Question the Job Asks</span>
-            <input name="question" maxLength={MAX_QUESTION} className="w-long" />
+            <input name="question" maxLength={MAX_QUESTION} required className="w-long" />
           </label>
           <button type="submit" className="btn btn-save">
             Add

@@ -183,7 +183,12 @@ export function portfolioStrip(
 // ---- Proposal workspace ----
 
 const PROPOSAL_ERRORS: Record<string, string> = {
-  'bad-form': 'That form did not say what to save, or what was typed is too long. Nothing was saved. Shorten the text and press Save again.',
+  'bad-form': 'That form did not say what to save. Nothing was saved. Reload this screen and try again.',
+  'blank-question': 'Nothing was added: the question box was empty. Type the question, then press Add.',
+  'long-question': 'Nothing was added: that question is longer than 500 characters. Shorten it, then press Add.',
+  'blank-draft': 'Nothing was saved: the draft box was empty, and saving it would have erased the draft. Type the draft, then press Save Draft.',
+  'long-draft': 'Nothing was saved: the draft is longer than 10,000 characters. Shorten it, then press Save Draft.',
+  'long-answer': 'Nothing was saved: that answer is longer than 5,000 characters. Shorten it, then press Save Answer.',
   'too-many': 'Nothing was added: a proposal can hold at most 20 questions. Answer or reuse one that is already there.',
 };
 
