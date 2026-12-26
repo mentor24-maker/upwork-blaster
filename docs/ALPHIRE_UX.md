@@ -62,9 +62,8 @@ copied here. The copy now in use is alphire-ux `d03515eb`.
 ## Where Upwork Blaster stands
 
 UB-37 covered sections 1, 2 and 4, and 10.9. UB-38 covers buttons (3) and
-forms (6). Messages (7) and lists and tables (8) are the next tickets of the
-series; until then their colours are on the shared names and their design is
-as it was.
+forms (6). UB-39 covers messages (7) and the dialog (9). Lists and tables (8)
+are the next ticket of the series; until then their design is as it was.
 
 | Rule | Where it stands |
 |---|---|
@@ -80,7 +79,12 @@ as it was.
 | 6.1 A permanent label on every box | Met. The draft and each answer, which had none, now have one. Examples inside an empty box (`placeholder`) are examples only |
 | 6.2 Label beside a short setting, above a text box | Met: beside for Job Type, Connects to Apply, Status, Move To, Older and Newer; above for every text box |
 | 6.4, 6.5 Three sizes, one style | Met: number, short and long boxes from the shared widths; one border, corner, padding and fill; no box is as wide as its form |
-| 6.7 Checkbox on the left of its label | Met: Approved for Use and the Remove confirmation |
+| 6.7 Checkbox on the left of its label | Met: Approved for Use (the Remove checkbox is gone, UB-39) |
+| 7.1 One message, one strip | Met: `app/message_strip.tsx` draws it and nothing else does; `lib/messages.ts` holds the rule and every screen's wording; `test/alphire_messages.test.mjs` fails when a screen draws a result line of its own. An error stays until its × or the next result; success and information close after four seconds. The message is in the page the server sends, so it shows with no scripts. Once shown, the result is taken out of the address, so a reload or an old address shows nothing |
+| 7.2 After a Save, a small card | Met in look and time (three seconds, nothing to close); the page does not jump, see the exception below |
+| 7.3 An error says what happened and what to do | Met on every screen |
+| 7.4 An empty list says what it holds and why it is empty | Met: Saved Jobs, Inbox, Portfolio, and each Pipeline column (the bare “None.” is gone) |
+| 9.1 to 9.3 Dialog | Met: `app/confirm_dialog.tsx`, as wide as its text (at most 56ch of text, at most 75vw including its padding, so it fits a phone), white, closes with Cancel, its corner × and Escape. Only its red Remove takes anything away |
 | 6.10 Label wrapping setting | Not built: the forms use the default, Up to Two Lines, by letting a label wrap between words |
 
 ### Exception: the Demo banner
@@ -107,3 +111,30 @@ what they were approving, and approving one exact version is the point of the
 screen. It is green (3.2), shows only when the proposal is not approved and
 nothing blocks it, and `test/alphire_ux.test.mjs` fails if it moves above the
 draft or the answers.
+
+### Exception: the strip stays by the work
+
+Alphire UX 7.1 and 7.2 scroll the page to the top and show the message there.
+Upwork Blaster does not: after a form the reader stays by the job, card or
+question they were working on (the address carries `#job-…`, `#q-…` or
+`#draft`), and the strip, drawn first in the page, sticks to the top of the
+window so it is in view there. A jump to the top on every row save was sent
+back on Spirality. The strip is still in normal flow and never covers the
+work: anchored places keep a margin below it (`scroll-margin-top`), taller on
+a narrow screen where the strip wraps to more lines. After a Pass on the Inbox
+the reader lands on the job that takes the passed one's place (the closed
+Passed list would open and carry them to the bottom).
+
+### Exception: Copy's result stays beside its button
+
+“Copied.” and “Could not copy: select the text below and copy it by hand.” show
+beside the Copy button, not on the strip. The failure tells the reader what to
+do with the text just below it, so it must be next to that text.
+
+### Standing facts are not messages
+
+These stay in the page, not on the strip, and take only the shared message
+colours: Approved, “Your approval is gone”, “Your approval is on hold”,
+“Blocks approval”, “needs an answer”, “Sent by Dane”, “Nothing is sent from
+here”, and a job the AI could not read or score. They describe how something
+stands, not what just happened, and they must still be there after a reload.

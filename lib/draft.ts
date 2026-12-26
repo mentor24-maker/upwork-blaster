@@ -333,6 +333,33 @@ export function readWorkspaceForm(form: FormLike): WorkspaceAction | null {
 }
 
 /**
+ * Why a workspace form was refused, and where on the page the reader goes back to.
+ * Only for a form that names a real proposal id but was not a valid action: a
+ * blank or over-long question, answer or draft. Null when it is something else.
+ */
+export function workspaceFormProblem(form: FormLike): { error: string; anchor: string } | null {
+  if (!isId(field(form, 'proposal'))) return null;
+  const action = field(form, 'action');
+  if (action === 'add-question') {
+    const question = field(form, 'question').replace(/\s+/g, ' ').trim();
+    if (!question) return { error: 'blank-question', anchor: 'add-question' };
+    if (question.length > MAX_QUESTION) return { error: 'long-question', anchor: 'add-question' };
+  }
+  if (action === 'edit-draft') {
+    const draft = field(form, 'draft').replace(/\r\n/g, '\n').trim();
+    if (!draft) return { error: 'blank-draft', anchor: 'draft' };
+    if (draft.length > MAX_DRAFT) return { error: 'long-draft', anchor: 'draft' };
+  }
+  if (action === 'answer') {
+    const q = field(form, 'question_id');
+    if (isId(q) && field(form, 'answer').replace(/\r\n/g, '\n').trim().length > MAX_ANSWER) {
+      return { error: 'long-answer', anchor: `q-${q}` };
+    }
+  }
+  return null;
+}
+
+/**
  * Save Dane's own edit of the draft. The claim check (lib/claimCheck.ts) runs
  * on the saved text every time the workspace is shown, so a save is checked
  * at once. Saving never approves anything. False when there is no such proposal.

@@ -7,6 +7,8 @@ import { getJob, type SavedJob } from '../../../lib/jobs.ts';
 import { getEntry } from '../../../lib/portfolio.ts';
 import { versionCount as countVersions } from '../../../lib/proposalVersions.ts';
 import { latestSent } from '../../../lib/sent.ts';
+import { proposalStrip } from '../../../lib/messages.ts';
+import { MessageStrip } from '../../message_strip.tsx';
 import { PageTop } from '../../page_top.tsx';
 
 // Read on every visit: the draft and the answers change.
@@ -18,28 +20,15 @@ const jobType = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t =
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
 
-const ERRORS: Record<string, string> = {
-  'bad-form': 'That form did not say what to save, or what was typed is too long. Nothing was saved.',
-  'too-many': 'Nothing was added: a proposal can hold at most 20 questions.',
-};
-const SAVED: Record<string, string> = {
-  answer: 'Answer saved.',
-  question: 'Question added.',
-  draft: 'Draft saved. The claim check found nothing unproven in it.',
-  'draft-flagged': 'Draft saved. The claim check flagged something in it: see below.',
-};
-const pick = (table: Record<string, string>, v: string | string[] | undefined) =>
-  typeof v === 'string' && Object.hasOwn(table, v) ? table[v] : null;
-
 export default async function ProposalPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string | string[]; error?: string | string[] }>;
+  searchParams: Promise<{ saved?: string | string[]; error?: string | string[]; q?: string | string[] }>;
 }) {
   const { id } = await params;
-  const { saved, error } = await searchParams;
+  const { saved, error, q } = await searchParams;
   if (!/^\d{1,12}$/.test(id)) notFound();
   const db = appDatabase();
   const proposal = getProposal(db, Number(id));
@@ -52,11 +41,14 @@ export default async function ProposalPage({
   const approval = approvalState(db, proposal.id);
   const sent = latestSent(db, proposal.id);
   const versionCount = countVersions(db, proposal.id);
-  const done = pick(SAVED, saved);
-  const problem = pick(ERRORS, error);
+  // The question a save was about: the one named in the address, or the newest one just added.
+  const named = typeof q === 'string' ? proposal.questions.find((x) => String(x.id) === q) : undefined;
+  const aboutQuestion = saved === 'question' ? proposal.questions.at(-1)?.question : named?.question;
+  const message = proposalStrip({ saved, error }, aboutQuestion);
 
   return (
     <main>
+      <MessageStrip message={message} />
       <PageTop
         title="Proposal"
         trail={[{ label: 'Inbox', href: '/inbox' }]}
@@ -71,7 +63,6 @@ export default async function ProposalPage({
         <strong>A draft only.</strong> Nothing has been sent to Upwork or anywhere else. The app never sends a proposal: you
         copy it into Upwork yourself.
       </p>
-      {done ? <p role="status">{done}</p> : null}
       <p id="approval-state" data-approval={approval.state}>
         {approval.state === 'approved' ? (
           <strong className="ok-text">✓ Approved by you {when(approval.approval.approvedAt)} Mountain time.</strong>
@@ -93,11 +84,6 @@ export default async function ProposalPage({
           Version History ({versionCount})
         </a>
       </p>
-      {problem ? (
-        <p role="alert" className="error-text">
-          {problem}
-        </p>
-      ) : null}
 
       <div className="two-columns">
         <section id="job" className="column">
@@ -226,12 +212,12 @@ export default async function ProposalPage({
             </li>
           ))}
         </ol>
-        <form method="post" action="/api/proposals">
+        <form id="add-question" method="post" action="/api/proposals">
           <input type="hidden" name="proposal" value={String(proposal.id)} />
           <input type="hidden" name="action" value="add-question" />
           <label className="field">
             <span className="field-label">Add a Question the Job Asks</span>
-            <input name="question" maxLength={MAX_QUESTION} className="w-long" />
+            <input name="question" maxLength={MAX_QUESTION} required className="w-long" />
           </label>
           <button type="submit" className="btn btn-save">
             Add

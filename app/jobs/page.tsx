@@ -1,6 +1,7 @@
 import { appDatabase } from '../../lib/app_db.ts';
-import { demoMessage } from '../../lib/demo.ts';
 import { listJobs, type SavedJob } from '../../lib/jobs.ts';
+import { jobsStrip } from '../../lib/messages.ts';
+import { MessageStrip } from '../message_strip.tsx';
 import { PageTop } from '../page_top.tsx';
 
 const UNKNOWN = <em className="muted">unknown</em>;
@@ -9,20 +10,19 @@ const jobType = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t =
 const savedAt = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
 
-export default async function JobsPage({ searchParams }: { searchParams: Promise<{ saved?: string | string[]; demo?: string | string[] }> }) {
-  const { saved, demo } = await searchParams;
-  const demoNote = demoMessage(demo);
+export default async function JobsPage({ searchParams }: { searchParams: Promise<{ saved?: string | string[]; demo?: string | string[]; error?: string | string[] }> }) {
+  const { saved, demo, error } = await searchParams;
   const jobs = listJobs(appDatabase());
   const savedJob = typeof saved === 'string' ? jobs.find((j) => String(j.id) === saved) : undefined;
+  const message = jobsStrip({ saved, demo, error }, savedJob?.title);
   return (
     <main>
+      <MessageStrip message={message} />
       <PageTop title="Saved Jobs" actions={<a href="/jobs/new" className="btn btn-primary">
             Add a Job
           </a>} />
-      {demoNote ? <p role="status">{demoNote}</p> : null}
-      {savedJob ? <p role="status">Saved “{savedJob.title}”.</p> : null}
       {jobs.length === 0 ? (
-        <p>No jobs saved yet.</p>
+        <p>No jobs saved yet: this list holds every job you save, and it is empty until you add one. Press Add a Job to start.</p>
       ) : (
         <ul className="plain-list">
           {jobs.map((j) => (

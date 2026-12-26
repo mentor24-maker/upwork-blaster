@@ -251,7 +251,7 @@ test('saving an edited draft runs the check at once and says whether it is clear
     assert.equal(approvalBlock(db, p.id).blocked, false);
     db.close();
 
-    assert.equal((await post({ proposal: String(p.id), action: 'edit-draft', draft: '   ' })).headers.get('location'), `/proposals/${p.id}?error=bad-form`, 'an empty draft is not saved');
+    assert.equal((await post({ proposal: String(p.id), action: 'edit-draft', draft: '   ' })).headers.get('location'), `/proposals/${p.id}?error=blank-draft#draft`, 'an empty draft is not saved');
   } finally {
     useDraftDepsForTests(null);
     if (savedDir === undefined) delete process.env.UB_DATA_DIR;

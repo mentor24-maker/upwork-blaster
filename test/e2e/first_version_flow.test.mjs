@@ -127,7 +127,7 @@ const STEPS = [
         weight_client: '15',
         weight_interest: '10',
       });
-      assert.match(landedOn(res, 'preferences'), /^\/preferences\?saved=\d+$/);
+      assert.match(landedOn(res, 'preferences'), /^\/preferences\?saved=\d+#preferences-form$/);
     },
   },
   {
@@ -138,7 +138,7 @@ const STEPS = [
         const fields = { action: 'add', project: entry.project, status: entry.status, features: entry.features, links: entry.links };
         if (entry.approvedForUse) fields.approvedForUse = 'on';
         const res = await click(ctx, '/api/portfolio', postPortfolio, fields);
-        assert.match(landedOn(res, `portfolio ${entry.project}`), /^\/portfolio\?saved=\d+$/);
+        assert.match(landedOn(res, `portfolio ${entry.project}`), /^\/portfolio\?saved=\d+#entry-\d+$/);
       }
     },
   },
@@ -212,7 +212,7 @@ const STEPS = [
         question_id: String(q.id),
         answer: ANSWER,
       });
-      assert.equal(landedOn(res, 'answer'), `/proposals/${ctx.proposalId}?saved=answer#q-${q.id}`);
+      assert.equal(landedOn(res, 'answer'), `/proposals/${ctx.proposalId}?saved=answer&q=${q.id}#q-${q.id}`);
     },
   },
   {
@@ -228,7 +228,7 @@ const STEPS = [
         action: 'approve',
         fingerprint: fingerprintOf(p),
       });
-      assert.equal(landedOn(res, 'approve'), `/proposals/${ctx.proposalId}/review?done=approved`);
+      assert.equal(landedOn(res, 'approve'), `/proposals/${ctx.proposalId}/review?done=approved#approval`);
     },
   },
   {
@@ -257,7 +257,7 @@ const STEPS = [
         action: 'sent',
         fingerprint: state.approval.fingerprint,
       });
-      assert.equal(landedOn(res, 'sent'), `/proposals/${ctx.proposalId}/review?done=sent`);
+      assert.equal(landedOn(res, 'sent'), `/proposals/${ctx.proposalId}/review?done=sent#send`);
     },
   },
   {

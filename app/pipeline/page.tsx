@@ -9,6 +9,8 @@ import {
   PIPELINE_STATUSES,
   type PipelineCard,
 } from '../../lib/pipeline.ts';
+import { emptyColumn, pipelineStrip } from '../../lib/messages.ts';
+import { MessageStrip } from '../message_strip.tsx';
 import { PageTop } from '../page_top.tsx';
 
 // The Pipeline board (task 3.5): every job Dane marked "I sent it", in a
@@ -20,41 +22,10 @@ export const dynamic = 'force-dynamic';
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
 
-const ERRORS: Record<string, string> = {
-  'bad-form': 'That form did not say what to change. Nothing was saved.',
-  'not-sent': 'Nothing was saved: that proposal is not on the board, because it was never marked “I sent it”.',
-  empty: 'Nothing was saved: the note was empty.',
-};
-const DONE: Record<string, string> = {
-  moved: 'Moved.',
-  already: 'It was already in that column. Nothing changed.',
-  noted: 'Note added.',
-  next: 'Next action saved.',
-  cleared: 'Next action cleared.',
-};
-const pick = (table: Record<string, string>, v: string | string[] | undefined) =>
-  typeof v === 'string' && Object.hasOwn(table, v) ? table[v] : null;
-
-type Notice = { ok: string | null; problem: string | null };
-
-function Message({ ok, problem }: Notice) {
-  return (
-    <>
-      {ok ? <p role="status">{ok}</p> : null}
-      {problem ? (
-        <p role="alert" className="error-text">
-          {problem}
-        </p>
-      ) : null}
-    </>
-  );
-}
-
-function Card({ c, notice }: { c: PipelineCard; notice: Notice | null }) {
+function Card({ c }: { c: PipelineCard }) {
   const id = String(c.proposalId);
   return (
     <article id={`job-${id}`} data-pipeline-card={id} data-status={c.status} className="card plain tight">
-      {notice ? <Message {...notice} /> : null}
       <strong className="wrap-anywhere">{c.title}</strong>
       <div className="muted">
         Sent by you {when(c.sentAt)} MT
@@ -140,19 +111,19 @@ export default async function PipelinePage({
   const db = appDatabase();
   const board = buildPipeline(db);
   const outcomes = outcomeLines(pipelineOutcomes(db));
-  const notice: Notice = { ok: pick(DONE, done), problem: pick(ERRORS, error) };
-  // A message about one job shows in that job's card, where he clicked; one
-  // about no job on the board (or none named) shows at the top.
+  // The strip says which job it is about, and the page stays by that job's card
+  // (the address carries #job-<id>); the strip sticks to the top beside it.
   const jobId = typeof job === 'string' && /^\d{1,12}$/.test(job) ? Number(job) : null;
-  const onBoard = jobId !== null && board.columns.some((col) => col.cards.some((c) => c.proposalId === jobId));
+  const jobCard = jobId === null ? undefined : board.columns.flatMap((col) => col.cards).find((c) => c.proposalId === jobId);
+  const message = pipelineStrip({ done, error }, jobCard ? { title: jobCard.title, status: jobCard.status } : undefined);
 
   return (
     <main>
+      <MessageStrip message={message} />
       <PageTop title="Pipeline" note="Every job you marked “I sent it”, in the column for the status you set." />
       <p>
         You set each status yourself: the app has no connection to Upwork and never guesses.
       </p>
-      {onBoard ? null : <Message {...notice} />}
       <section data-pipeline="outcomes" className="card plain tight fill">
         <h2 className="flush-top">Outcomes</h2>
         <div data-outcomes="measured">
@@ -190,9 +161,11 @@ export default async function PipelinePage({
               <h2>
                 {col.label} <span className="muted">({col.cards.length})</span>
               </h2>
-              {col.cards.length === 0 ? <p className="muted">None.</p> : col.cards.map((c) => (
-                    <Card key={c.proposalId} c={c} notice={onBoard && c.proposalId === jobId ? notice : null} />
-                  ))}
+              {col.cards.length === 0 ? (
+                <p className="muted">{emptyColumn(col.status, col.label)}</p>
+              ) : (
+                col.cards.map((c) => <Card key={c.proposalId} c={c} />)
+              )}
             </section>
           ))}
         </div>

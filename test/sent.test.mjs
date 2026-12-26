@@ -200,17 +200,17 @@ test('only a signed-in click marks it sent: the route refuses without the sign-i
 
     const cookie = `${SESSION_COOKIE}=${createSessionToken({ password: process.env.APP_PASSWORD, secret: process.env.APP_SESSION_SECRET })}`;
     const stale = await postSent(request({ ...form, fingerprint: 'a'.repeat(64) }, cookie));
-    assert.equal(stale.headers.get('location'), `/proposals/${p.id}/review?error=changed-sent`);
+    assert.equal(stale.headers.get('location'), `/proposals/${p.id}/review?error=changed-sent#send`);
     const bad = await postSent(request({ ...form, action: 'approve' }, cookie));
-    assert.equal(bad.headers.get('location'), `/proposals/${p.id}/review?error=bad-form`);
+    assert.equal(bad.headers.get('location'), `/proposals/${p.id}/review?error=bad-form#send`);
     const notApproved = await postSent(request({ ...form, proposal: String(unapproved.id), fingerprint: fingerprintOf(unapproved) }, cookie));
-    assert.equal(notApproved.headers.get('location'), `/proposals/${unapproved.id}/review?error=not-approved`);
+    assert.equal(notApproved.headers.get('location'), `/proposals/${unapproved.id}/review?error=not-approved#send`);
 
     const ok = await postSent(request(form, cookie));
     assert.equal(ok.status, 303);
-    assert.equal(ok.headers.get('location'), `/proposals/${p.id}/review?done=sent`);
+    assert.equal(ok.headers.get('location'), `/proposals/${p.id}/review?done=sent#send`);
     const again = await postSent(request(form, cookie));
-    assert.equal(again.headers.get('location'), `/proposals/${p.id}/review?done=already-sent`);
+    assert.equal(again.headers.get('location'), `/proposals/${p.id}/review?done=already-sent#send`);
     db = openDatabase(join(dir, 'app.sqlite'));
     assert.equal(latestSent(db, p.id).sentBy, 'Dane');
     assert.equal(latestSent(db, unapproved.id), undefined);

@@ -123,17 +123,17 @@ test('the form posts add, edit and remove, and refuse a bad entry', async () => 
 
     const added = await post({ action: 'add', ...fields({ status: 'planned', approvedForUse: undefined }) });
     assert.equal(added.status, 303);
-    const id = Number(/^\/portfolio\?saved=(\d+)$/.exec(added.headers.get('location'))?.[1]);
+    const id = Number(/^\/portfolio\?saved=(\d+)#entry-\d+$/.exec(added.headers.get('location'))?.[1]);
     assert.ok(id > 0);
 
     const edited = await post({ action: 'update', id: String(id), ...fields({ project: 'Example Renamed' }) });
-    assert.equal(edited.headers.get('location'), `/portfolio?saved=${id}`);
+    assert.equal(edited.headers.get('location'), `/portfolio?saved=${id}#entry-${id}`);
 
     const badEdit = await post({ action: 'update', id: String(id), ...fields({ status: 'nope' }) });
-    assert.equal(badEdit.headers.get('location'), `/portfolio?error=bad-status&id=${id}`);
+    assert.equal(badEdit.headers.get('location'), `/portfolio?error=bad-status&id=${id}#entry-${id}`);
 
     const badAdd = await post({ action: 'add', ...fields({ project: '' }) });
-    assert.equal(badAdd.headers.get('location'), '/portfolio?error=no-project');
+    assert.equal(badAdd.headers.get('location'), '/portfolio?error=no-project#add-entry');
 
     let db = openDatabase(join(dir, 'app.sqlite'));
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portfolio_evidence').get().n, 1, 'the refused add saved nothing');
@@ -142,9 +142,15 @@ test('the form posts add, edit and remove, and refuse a bad entry', async () => 
     assert.equal(getEntry(db, id).status, 'delivered', 'the refused edit changed nothing');
     db.close();
 
-    const removed = await post({ action: 'remove', id: String(id), confirm: 'on' });
-    assert.equal(removed.headers.get('location'), '/portfolio?removed=1');
-    const again = await post({ action: 'remove', id: String(id), confirm: 'on' });
+    // A removal the dialog did not confirm removes nothing.
+    const unconfirmed = await post({ action: 'remove', id: String(id) });
+    assert.equal(unconfirmed.headers.get('location'), '/portfolio?error=not-confirmed');
+    const offTick = await post({ action: 'remove', id: String(id), confirm: 'on' });
+    assert.equal(offTick.headers.get('location'), '/portfolio?error=not-confirmed');
+    assert.equal(getEntry(openDatabase(join(dir, 'app.sqlite')), id).project, 'Example Renamed', 'still there');
+    const removed = await post({ action: 'remove', id: String(id), confirm: '1' });
+    assert.equal(removed.headers.get('location'), '/portfolio?removed=1&project=Example%20Renamed#portfolio-entries');
+    const again = await post({ action: 'remove', id: String(id), confirm: '1' });
     assert.equal(again.headers.get('location'), '/portfolio?error=not-found');
     const noId = await post({ action: 'update', ...fields() });
     assert.equal(noId.headers.get('location'), '/portfolio?error=not-found');

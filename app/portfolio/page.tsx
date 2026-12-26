@@ -2,11 +2,13 @@ import { appDatabase } from '../../lib/app_db.ts';
 import {
   listEntries,
   MAX_LINKS,
-  portfolioFormMessage,
   STATUS_LABELS,
   STATUSES,
   type SavedEntry,
 } from '../../lib/portfolio.ts';
+import { portfolioStrip } from '../../lib/messages.ts';
+import { ConfirmRemove } from '../confirm_dialog.tsx';
+import { MessageStrip } from '../message_strip.tsx';
 import { PageTop } from '../page_top.tsx';
 
 const savedAt = (iso: string) =>
@@ -54,17 +56,18 @@ function EntryFields({ entry }: { entry?: SavedEntry }) {
 export default async function PortfolioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string | string[]; removed?: string | string[]; error?: string | string[]; id?: string | string[] }>;
+  searchParams: Promise<{ saved?: string | string[]; removed?: string | string[]; error?: string | string[]; id?: string | string[]; project?: string | string[] }>;
 }) {
-  const { saved, removed, error, id } = await searchParams;
+  const { saved, removed, error, id, project } = await searchParams;
   const entries = listEntries(appDatabase());
   const justSaved = typeof saved === 'string' ? entries.find((e) => String(e.id) === saved) : undefined;
-  const message = portfolioFormMessage(error);
+  const message = portfolioStrip({ error, removed, project }, justSaved?.project);
   const failedEdit = typeof id === 'string' ? id : undefined;
   const approved = entries.filter((e) => e.approvedForUse).length;
 
   return (
     <main>
+      <MessageStrip message={message} />
       <PageTop
         title="Portfolio"
         note="The projects and facts a proposal is allowed to cite."
@@ -77,18 +80,11 @@ export default async function PortfolioPage({
       <p>
         {entries.length} entr{entries.length === 1 ? 'y' : 'ies'}, {approved} approved for use.
       </p>
-      {justSaved ? <p role="status">Saved “{justSaved.project}”.</p> : null}
-      {removed === '1' ? <p role="status">Entry removed.</p> : null}
-      {message ? (
-        <p role="alert" className="error-text">
-          {message}
-        </p>
-      ) : null}
 
       {entries.length === 0 ? (
-        <p>No entries yet.</p>
+        <p id="portfolio-entries">No entries yet: a proposal can cite only what is saved here, so this stays empty until you add your first entry below.</p>
       ) : (
-        <ul className="plain-list">
+        <ul id="portfolio-entries" className="plain-list">
           {entries.map((e) => (
             <li key={e.id} id={`entry-${e.id}`} className="row-item">
               <strong>{e.project}</strong>
@@ -118,18 +114,14 @@ export default async function PortfolioPage({
                   </button>
                 </form>
               </details>
-              <form method="post" action="/api/portfolio" className="mt-3">
-                <input type="hidden" name="action" value="remove" />
-                <input type="hidden" name="id" value={e.id} />
-                <label className="check">
-                  <input type="checkbox" name="confirm" required /> Yes, Remove This Entry for Good
-                </label>
-                <div className="btn-row">
-                  <button type="submit" className="btn btn-danger">
-                    Remove
-                  </button>
-                </div>
-              </form>
+              <div className="btn-row mt-3">
+                <ConfirmRemove
+                  action="/api/portfolio"
+                  fields={{ action: 'remove', id: String(e.id) }}
+                  name={e.project}
+                  what="It is taken out of the portfolio for good, and no proposal can cite it any more. This cannot be undone."
+                />
+              </div>
             </li>
           ))}
         </ul>

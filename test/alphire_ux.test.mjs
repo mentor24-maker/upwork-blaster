@@ -340,7 +340,10 @@ test('the four kinds and two sizes are drawn with hover, disabled and focus, and
   assert.match(sheet, /\.btn:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring-color\)/);
   assert.match(sheet, /\.btn\s*\{[^}]*height:\s*var\(--btn-height\)/);
   assert.match(sheet, /\.btn-sm\s*\{[^}]*height:\s*var\(--btn-height-sm\)/);
-  assert.doesNotMatch(sheet, /opacity/, 'disabled is a colour, never a fade');
+  // A button is never faded. (The message strip closes by fading, UB-39; that rule is not a button's.)
+  for (const [, selector, body] of sheet.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    if (/\.btn/.test(selector)) assert.doesNotMatch(body, /opacity/, `disabled is a colour, never a fade (${selector.trim()})`);
+  }
 });
 
 test('the Save and go-ahead buttons are green, Remove is red, the rest are white (Alphire UX 3.2)', () => {
@@ -349,7 +352,8 @@ test('the Save and go-ahead buttons are green, Remove is red, the rest are white
     const text = stripped(file);
     for (const name of names) assert.match(text, new RegExp(`btn btn-save"[^>]*>\\s*${name}\\s*<`), `${file}: ${name} is green`);
   }
-  assert.match(stripped('app/portfolio/page.tsx'), /btn btn-danger"[^>]*>\s*Remove\s*</);
+  assert.match(stripped('app/confirm_dialog.tsx'), /btn btn-danger"[^>]*>\s*Remove\s*</);
+  assert.match(stripped('app/confirm_dialog.tsx'), /className="btn"[^>]*>\s*Cancel\s*</);
   assert.match(stripped('app/sign-in/page.tsx'), /btn btn-primary"[^>]*>\s*Sign In\s*</);
   for (const [file, name] of [['app/inbox/page.tsx', 'Pass'], ['app/inbox/page.tsx', 'Revisit'], ['app/layout.tsx', 'Sign Out'], ['app/proposals/[id]/versions/page.tsx', 'Compare'], ['app/pipeline/page.tsx', 'Move']]) {
     assert.match(stripped(file), new RegExp(`className="btn"[^>]*>\\s*${name}\\s*<`), `${file}: ${name} is white`);

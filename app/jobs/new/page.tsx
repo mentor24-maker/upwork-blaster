@@ -1,4 +1,5 @@
-import { jobFormMessage } from '../../../lib/jobs.ts';
+import { newJobStrip } from '../../../lib/messages.ts';
+import { MessageStrip } from '../../message_strip.tsx';
 import { PageTop } from '../../page_top.tsx';
 
 export default async function NewJobPage({
@@ -7,10 +8,10 @@ export default async function NewJobPage({
   searchParams: Promise<{ error?: string | string[]; existing?: string | string[] }>;
 }) {
   const { error, existing } = await searchParams;
-  const message = jobFormMessage(error);
-  const existingId = typeof existing === 'string' && /^\d+$/.test(existing) ? existing : null;
+  const message = newJobStrip(error, existing);
   return (
     <main>
+      <MessageStrip message={message} />
       <PageTop
         title="New Job"
         trail={[{ label: 'Saved Jobs', href: '/jobs' }]}
@@ -25,17 +26,6 @@ export default async function NewJobPage({
         Leave any other field blank: when you save, the AI reads it out of the
         post’s text, and a field the post does not state is kept as unknown. What you type yourself is never replaced.
       </p>
-      {message ? (
-        <p role="alert" className="error-text">
-          {message}
-          {error === 'duplicate' && existingId ? (
-            <>
-              {' '}
-              <a href={`/jobs#job-${existingId}`}>See the saved job.</a>
-            </>
-          ) : null}
-        </p>
-      ) : null}
       <form id="new-job-form" method="post" action="/api/jobs">
         <label className="field">
           <span className="field-label">Link to the Job on Upwork (Required)</span>
