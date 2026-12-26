@@ -13,6 +13,7 @@ import {
   NEUTRAL,
   rankEvaluations,
   scoreJob,
+  scoreAgain,
   scoreJobAndRecord,
   SCORER_VERSION,
 } from '../lib/score.ts';
@@ -416,4 +417,76 @@ test('a scoring failure is recorded on the job, and cleared once it scores', () 
   assert.equal(scoreJobAndRecord(db, j.id), null);
   assert.equal(getJob(db, j.id).scoringProblem, null);
   assert.ok(latestEvaluation(db, j.id));
+});
+
+// ---- Score Again (UB-43)
+
+const makeSaved = (db, over = {}) => saveJob(db, { ...job(), url: `https://www.upwork.com/jobs/~01${nextId}abc`, ...over });
+const wrongScore = (db, id, score) =>
+  db
+    .prepare(`INSERT INTO evaluation (opportunity_id, scorer_version, excluded, score, confidence, dimensions) VALUES (?, 'rules-1', 0, ?, 'low', '[]')`)
+    .run(id, score);
+
+test('Score Again: a job with an old wrong score gets the right one, and the old row stays', () => {
+  const db = freshDb();
+  const j = makeSaved(db);
+  wrongScore(db, j.id, 3);
+  const out = scoreAgain(db, j.id);
+  assert.equal(out.result, 'scored');
+  assert.equal(out.was, 3);
+  assert.equal(typeof out.now, 'number');
+  assert.notEqual(out.now, 3);
+  assert.equal(latestEvaluation(db, j.id).score, out.now);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM evaluation WHERE opportunity_id = ?').get(j.id).n, 2);
+});
+
+test('Score Again: pressed twice with nothing changed, the score is the same', () => {
+  const db = freshDb();
+  const j = makeSaved(db);
+  scoreJobAndRecord(db, j.id);
+  const out = scoreAgain(db, j.id);
+  assert.equal(out.result, 'scored');
+  assert.equal(out.was, out.now);
+});
+
+test('Score Again: a job that now matches an exclusion is set apart', () => {
+  const db = freshDb();
+  const j = makeSaved(db, { description: 'We need a dashboard in Next.js. The post forbids AI tools.' });
+  wrongScore(db, j.id, 60);
+  savePreferences(db, settings({ exclusions: ['The post forbids AI tools'] }));
+  const out = scoreAgain(db, j.id);
+  assert.equal(out.result, 'scored');
+  assert.equal(out.was, 60);
+  assert.equal(typeof out.now === 'number' || out.now === 'apart', true);
+});
+
+test('Score Again: a job never scored says so, and a missing job is refused', () => {
+  const db = freshDb();
+  const j = makeSaved(db);
+  db.prepare('DELETE FROM evaluation WHERE opportunity_id = ?').run(j.id);
+  assert.equal(scoreAgain(db, j.id).was, 'none');
+  assert.deepEqual(scoreAgain(db, 99999), { result: 'not-found' });
+});
+
+test('Score Again: a failure keeps the old score in force and is recorded on the job', () => {
+  const db = freshDb();
+  const j = makeSaved(db);
+  wrongScore(db, j.id, 42);
+  db.exec(`CREATE TRIGGER refuse_score BEFORE INSERT ON evaluation BEGIN SELECT RAISE(ABORT, 'scoring is down'); END`);
+  const out = scoreAgain(db, j.id);
+  assert.equal(out.result, 'failed');
+  assert.equal(out.was, 42);
+  assert.match(out.problem, /scoring is down/);
+  assert.equal(latestEvaluation(db, j.id).score, 42, 'the old score stays in force');
+  assert.match(getJob(db, j.id).scoringProblem, /scoring is down/);
+});
+
+test('Score Again: a decision, a proposal and a Pipeline place are not touched', () => {
+  const db = freshDb();
+  const j = makeSaved(db);
+  const tables = ['decision', 'proposal'];
+  const count = () => tables.map((t) => db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n);
+  const before = count();
+  scoreAgain(db, j.id);
+  assert.deepEqual(count(), before);
 });

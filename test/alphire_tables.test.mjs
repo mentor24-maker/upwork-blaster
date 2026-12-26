@@ -106,9 +106,12 @@ test('row actions are Lucide icons at stroke width 1, each with an aria-label (3
   for (const file of ['app/data_table.tsx', 'app/confirm_dialog.tsx', 'app/jobs/page.tsx', 'app/activity/page.tsx']) {
     const text = read(file);
     assert.match(text, /from 'lucide-react'/, `${file} takes its icons from Lucide`);
-    for (const m of text.matchAll(/<(?:ExternalLink|ArrowUpRight|Trash2)\b[^>]*>/g)) assert.match(m[0], /strokeWidth=\{1\}/, `${file}: ${m[0]}`);
+    for (const m of text.matchAll(/<(?:ExternalLink|ArrowUpRight|Trash2|RefreshCw)\b[^>]*>/g)) assert.match(m[0], /strokeWidth=\{1\}/, `${file}: ${m[0]}`);
   }
   assert.match(read('app/jobs/page.tsx'), /aria-label=\{`Open the Upwork post for \$\{j\.title\}`\}/);
+  const jobsPage = read('app/jobs/page.tsx');
+  assert.match(jobsPage, /action="\/api\/score-again"/);
+  assert.match(jobsPage, /title="Score Again"\s+aria-label=\{`Score Again: \$\{j\.title\}`\}/, 'Score Again has its name on hover and for screen readers');
   assert.match(read('app/confirm_dialog.tsx'), /aria-label=\{`Remove “\$\{name\}”`\}/);
 });
 

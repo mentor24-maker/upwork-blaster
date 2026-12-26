@@ -62,18 +62,52 @@ export function signInStrip(error: Param, configured: boolean): Message | null {
 
 const JOBS_ERRORS: Record<string, string> = {
   'bad-mode': 'The mode switch did not say Demo or Manual, so nothing changed. Press the switch again.',
+  'bad-score': 'That button did not say which job to score again, so nothing changed. Reload Saved Jobs and press it again.',
+  'not-found': 'That job is no longer saved, so it was not scored again. Reload Saved Jobs to see the jobs that are left.',
 };
 
-export function jobsStrip(a: { saved: Param; demo: Param; error: Param }, savedTitle: string | undefined): Message | null {
+/** How a score reads in a message: `45`, `set apart`, or `no score yet`. */
+function scoreWords(v: string | undefined): string | null {
+  if (v === 'apart') return 'set apart';
+  if (v === 'none') return 'no score yet';
+  return v !== undefined && /^\d{1,3}$/.test(v) ? v : null;
+}
+
+/** The strip after Score Again: what the job scored before and now. */
+function scoredMessage(a: { scored?: Param; was?: Param; now?: Param; error?: Param }, title: string | undefined): Message | null {
+  if (id(a.scored) === null || title === undefined) return null;
+  const was = scoreWords(one(a.was));
+  if (was === null) return null;
+  if (one(a.error) === 'score-failed') {
+    return problem(
+      `Scoring ${quote(title)} again failed, so its old score stays (${was}). Press Score Again to try once more.`,
+    );
+  }
+  const now = scoreWords(one(a.now));
+  if (now === null) return null;
+  const head = `Scored ${quote(title)} again:`;
+  if (was === now) return { kind: 'success', text: `${head} ${now}, no change.` };
+  if (now === 'set apart') return { kind: 'success', text: `${head} ${was}, now set apart: it matches something you do not take.` };
+  return { kind: 'success', text: `${head} ${was}, now ${now}.` };
+}
+
+export function jobsStrip(
+  a: { saved: Param; demo: Param; error: Param; scored?: Param; was?: Param; now?: Param },
+  savedTitle: string | undefined,
+  scoredTitle?: string,
+): Message | null {
   const demo = demoMessage(a.demo);
   const demoFailed = one(a.demo) === 'failed';
+  const scored = scoredMessage(a, scoredTitle);
   return first(
-    problem(pick(JOBS_ERRORS, a.error)) ?? (demoFailed ? problem(demo) : null),
+    problem(pick(JOBS_ERRORS, a.error)) ?? (demoFailed ? problem(demo) : null) ?? (scored?.kind === 'error' ? scored : null),
     savedTitle !== undefined
       ? { kind: 'saved', text: `Saved ${quote(savedTitle)}.` }
-      : demo && !demoFailed
-        ? { kind: 'success', text: demo }
-        : null,
+      : scored
+        ? scored
+        : demo && !demoFailed
+          ? { kind: 'success', text: demo }
+          : null,
   );
 }
 

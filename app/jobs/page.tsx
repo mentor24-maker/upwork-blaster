@@ -3,7 +3,7 @@ import { listJobs, type SavedJob } from '../../lib/jobs.ts';
 import { budgetAmounts } from '../../lib/score.ts';
 import { jobsStrip } from '../../lib/messages.ts';
 import { MessageStrip } from '../message_strip.tsx';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import { DataTable } from '../data_table.tsx';
 import { jobSearchText } from '../../lib/table_rows.ts';
 import { PageTop } from '../page_top.tsx';
@@ -14,11 +14,12 @@ const jobType = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t =
 const savedAt = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
 
-export default async function JobsPage({ searchParams }: { searchParams: Promise<{ saved?: string | string[]; demo?: string | string[]; error?: string | string[] }> }) {
-  const { saved, demo, error } = await searchParams;
+export default async function JobsPage({ searchParams }: { searchParams: Promise<{ saved?: string | string[]; demo?: string | string[]; error?: string | string[]; scored?: string | string[]; was?: string | string[]; now?: string | string[] }> }) {
+  const { saved, demo, error, scored, was, now } = await searchParams;
   const jobs = listJobs(appDatabase());
   const savedJob = typeof saved === 'string' ? jobs.find((j) => String(j.id) === saved) : undefined;
-  const message = jobsStrip({ saved, demo, error }, savedJob?.title);
+  const scoredJob = typeof scored === 'string' ? jobs.find((j) => String(j.id) === scored) : undefined;
+  const message = jobsStrip({ saved, demo, error, scored, was, now }, savedJob?.title, scoredJob?.title);
   return (
     <main>
       <MessageStrip message={message} />
@@ -75,15 +76,23 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               saved: savedAt(j.createdAt),
             },
             actions: (
-              <a
-                href={j.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="icon-btn"
-                aria-label={`Open the Upwork post for ${j.title}`}
-              >
-                <ExternalLink size={16} strokeWidth={1} aria-hidden="true" />
-              </a>
+              <>
+                <a
+                  href={j.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="icon-btn"
+                  aria-label={`Open the Upwork post for ${j.title}`}
+                >
+                  <ExternalLink size={16} strokeWidth={1} aria-hidden="true" />
+                </a>
+                <form method="post" action="/api/score-again">
+                  <input type="hidden" name="id" value={j.id} />
+                  <button type="submit" className="icon-btn" title="Score Again" aria-label={`Score Again: ${j.title}`}>
+                    <RefreshCw size={16} strokeWidth={1} aria-hidden="true" />
+                  </button>
+                </form>
+              </>
             ),
             detail:
               j.extractedAt && !j.extractionProblem
