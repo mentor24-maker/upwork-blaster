@@ -923,6 +923,12 @@ main [id] {
   margin: 0;
 }
 
+/* Chrome draws its own clear button in a search box; ours is the only one. */
+.table-search input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
+
 .table-search-icon {
   display: none;
 }
@@ -948,7 +954,7 @@ main [id] {
   padding: var(--table-row-pad-y) var(--table-cell-pad-x);
   text-align: left;
   vertical-align: top;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--border-light);
 }
 
@@ -956,6 +962,10 @@ main [id] {
 .data-table td > *,
 .data-table td {
   min-width: 0;
+}
+
+.data-table td {
+  min-width: 7rem;
 }
 
 .data-table td:first-child {

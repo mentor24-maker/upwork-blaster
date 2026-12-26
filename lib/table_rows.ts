@@ -69,3 +69,34 @@ export function searchHidesLinkedRow(rows: readonly TableRow[], query: string, h
   if (id === null || !rows.some((r) => r.id === id)) return false;
   return !matchRows(rows, query).some((r) => r.id === id);
 }
+
+/**
+ * What a search looks through for one saved job: every field the table draws,
+ * with the word "unknown" standing in for each empty one, exactly as the row
+ * shows it, so searching "unknown" finds the rows that say so.
+ */
+export function jobSearchText(j: {
+  title: string;
+  budget: string | null;
+  jobType: 'fixed' | 'hourly' | null;
+  postedAt: string | null;
+  connectsCost: number | string | null;
+  client: string | null;
+  extractionProblem?: string | null;
+  scoringProblem?: string | null;
+}): string {
+  const typeText = j.jobType === 'fixed' ? 'Fixed price' : j.jobType === 'hourly' ? 'Hourly' : null;
+  const shown = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? 'unknown' : String(v));
+  return [
+    j.title,
+    shown(j.budget),
+    shown(typeText),
+    shown(j.postedAt),
+    shown(j.connectsCost),
+    shown(j.client),
+    j.extractionProblem,
+    j.scoringProblem,
+  ]
+    .filter((v) => v !== null && v !== undefined && v !== '')
+    .join(' ');
+}

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { matchRows, rowIdFromHash, searchHidesLinkedRow, sortRows } from '../lib/table_rows.ts';
+import { jobSearchText, matchRows, rowIdFromHash, searchHidesLinkedRow, sortRows } from '../lib/table_rows.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -95,7 +95,7 @@ test('the table scrolls inside its own wrap, sorts with a button and aria-sort, 
 
 test('a 40-character word never pushes the page sideways: cells wrap anywhere and no table has a pixel min-width (8.4, 10.3)', () => {
   assert.match(css, /\.data-table td strong,[^{]*\{[^}]*overflow-wrap:\s*anywhere/, 'names, links and notes wrap anywhere');
-  assert.match(css, /\.data-table th,\s*\.data-table td\s*\{[^}]*overflow-wrap:\s*break-word/);
+  assert.match(css, /\.data-table th,\s*\.data-table td\s*\{[^}]*overflow-wrap:\s*anywhere/);
   assert.match(css, /\.table-block\s*\{[^}]*min-width:\s*0/);
   assert.match(css, /\.table-wrap\s*\{[^}]*min-width:\s*0/);
   const tableRules = [...css.matchAll(/([^{}]*(?:table|sort-btn|icon-btn)[^{}]*)\{([^}]*)\}/g)];
@@ -154,4 +154,18 @@ test('Portfolio Features and Links columns keep a readable width in rem', () => 
   assert.match(css, /\.data-table td\.col-features\s*\{[^}]*min-width:\s*\d+rem/);
   assert.match(css, /\.data-table td\.col-links\s*\{[^}]*min-width:\s*\d+rem/);
   assert.match(read('app/data_table.tsx'), /className=\{`col-\$\{c\.key\}`\}/);
+});
+
+test('a saved job\'s search text says "unknown" for every empty field the table shows that way', () => {
+  const empty = { title: 'Audit', budget: null, jobType: null, postedAt: null, connectsCost: null, client: null };
+  const text = jobSearchText(empty);
+  assert.equal(text.split('unknown').length - 1, 5, 'budget, type, posted, connects and client');
+  const only = jobSearchText({ ...empty, budget: '$500', jobType: 'fixed', postedAt: 'yesterday', connectsCost: 12, client: 'Acme' });
+  assert.ok(!only.includes('unknown'));
+  assert.deepEqual(matchRows([{ id: 'job-1', text, sort: {} }, { id: 'job-2', text: only, sort: {} }], 'unknown').map((r) => r.id), ['job-1']);
+});
+
+test('plain text cells wrap long words and the browser\'s own search clear button is hidden', () => {
+  assert.match(css, /\.data-table th,\s*\.data-table td \{[^}]*overflow-wrap: anywhere/);
+  assert.match(css, /::-webkit-search-cancel-button/);
 });

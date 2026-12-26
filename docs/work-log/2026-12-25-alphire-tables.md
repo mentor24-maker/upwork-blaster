@@ -25,3 +25,5 @@ Looked at in a real browser on another port with made-up Demo data, including a
 - Saved Jobs: Budget now sorts by the dollar amount in the text ("$2k" is 2,000), with unreadable budgets last. Posted lost its sort button, because it holds words like "yesterday" that cannot sort sensibly. The job's title opens its Upwork post again, as the guide says.
 - Search no longer removes rows from the page; it hides them. Text typed into an open Portfolio edit form therefore survives a search and clearing it.
 - Portfolio's Features and Links columns have a minimum width, so words no longer break in the middle at 1024 pixels wide.
+
+Second send-back fixed: searching Saved Jobs for "unknown" now finds every job that shows "unknown" in any column, not only the Type column. Long words in plain text cells (client, budget, what happened) now wrap inside their cell, with a minimum width so ordinary words stay whole. Chrome's own clear button in the search box is hidden, so only ours shows.

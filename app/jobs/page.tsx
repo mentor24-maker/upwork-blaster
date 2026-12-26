@@ -5,12 +5,12 @@ import { jobsStrip } from '../../lib/messages.ts';
 import { MessageStrip } from '../message_strip.tsx';
 import { ExternalLink } from 'lucide-react';
 import { DataTable } from '../data_table.tsx';
+import { jobSearchText } from '../../lib/table_rows.ts';
 import { PageTop } from '../page_top.tsx';
 
 const UNKNOWN = <em className="muted">unknown</em>;
 const show = (v: string | number | null) => (v === null ? UNKNOWN : String(v));
 const jobType = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t === 'hourly' ? 'Hourly' : UNKNOWN);
-const jobTypeText = (t: SavedJob['jobType']) => (t === 'fixed' ? 'Fixed price' : t === 'hourly' ? 'Hourly' : 'unknown');
 const savedAt = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { timeZone: 'America/Denver', dateStyle: 'medium', timeStyle: 'short' });
 
@@ -42,9 +42,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
           ]}
           rows={jobs.map((j) => ({
             id: `job-${j.id}`,
-            text: [j.title, j.budget, jobTypeText(j.jobType), j.postedAt, j.connectsCost, j.client, j.extractionProblem, j.scoringProblem]
-              .filter((v) => v !== null && v !== undefined)
-              .join(' '),
+            text: jobSearchText(j),
             sort: {
               title: j.title,
               budget: j.budget ? (budgetAmounts(j.budget)[0] ?? null) : null,
