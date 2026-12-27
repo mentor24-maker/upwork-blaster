@@ -43,3 +43,7 @@ test('menu links are black, the open section is bold with a black underline', ()
 test('the keyboard focus ring stays visible on the green end', () => {
   assert.match(css, /\.site-header :focus-visible \{[^}]*outline-color/);
 });
+
+test('the white buttons in the header get the white ring too, not their own blue one', () => {
+  assert.match(css, /\.site-header \.btn:focus-visible \{[^}]*outline-color:\s*var\(--bg-page\)/);
+});

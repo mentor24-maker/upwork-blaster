@@ -235,6 +235,11 @@ a {
   box-shadow: 0 0 0 4px var(--focus-ring-color);
 }
 
+/* The white and grey buttons carry their own blue outline, drawn later; match the ring above. */
+.site-header .btn:focus-visible {
+  outline-color: var(--bg-page);
+}
+
 .site-actions {
   display: flex;
   align-items: center;
