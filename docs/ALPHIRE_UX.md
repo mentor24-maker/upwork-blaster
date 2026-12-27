@@ -106,7 +106,7 @@ UB-41 walked every screen in a real browser at 1440 and 1024 pixels wide (sign-i
 | 2.1 | Met | No colour or `style=` outside `app/globals.css`, `test/alphire_ux.test.mjs`. Sizes in rules use the shared steps; the ones written out are widths and limits the screen sets (page width, `56ch`, `75vw`, a column’s narrowest width) and border widths |
 | 2.2 | Met | The copied block is byte for byte, `test/alphire_ux.test.mjs` |
 | 2.3 | Met | `--ub-error-bg`, `--ub-info-bg`, `--ub-demo-bg` are named; `test/alphire_ux.test.mjs` |
-| 2.4 | Met | The pairs the screens use are the shared ones; no new pairing. Looked at in the browser walk (UB-41); no test measures contrast here |
+| 2.4 | Met | The header's menu links are black on a white-to-green fade (`--ub-brand-green`, UB-45); black holds 4.5 to 1 until about 85% of the way across, and the links sit well left of that. Every other pair is a shared one. Looked at in the browser walk (UB-41); no test measures contrast here |
 | 2.5 | Met | `body` sets the system font, black on white. Looked at in the browser walk |
 | 2.6 | Met | Own values are `--ub-…`; `test/alphire_ux.test.mjs` fails if one redefines a shared value |
 | 3.1 | Met | Every button is `btn` plus at most one kind, `test/alphire_ux.test.mjs` |
@@ -162,7 +162,7 @@ UB-41 walked every screen in a real browser at 1440 and 1024 pixels wide (sign-i
 | 10.3 | Met | Cells and names wrap anywhere, `test/alphire_tables.test.mjs` |
 | 10.4 | Met | The one `@media` rule only adds room for a taller strip |
 | 10.5 | Met | Every section that opens is a `<details>` |
-| 10.6 | Met | Every control is a `<button>` or a link; the app draws no image |
+| 10.6 | Met | Every control is a `<button>` or a link; the one image is the wordmark in the header (UB-45), a link to Home with the text alternative "Upwork Blaster" |
 | 10.7 | Met | A style written for a table cell does not reach a job post the reader pasted, which sits in a `pre-wrap` block of its own |
 | 10.8 | Met | Focus, selection and hover are drawn for every control. Looked at in the browser walk |
 | 10.9 | Met | Home is a grid of tiles, `test/alphire_ux.test.mjs` |

@@ -139,9 +139,10 @@ A compact grid of tiles, one for every screen: **Inbox**, **Saved Jobs**,
 **Add a Job**, **Pipeline**, **Preferences**, **Portfolio**, **Activity** and
 **Export My Data**.
 
-Every other screen has the same **header** along the top: the app's name
+Every other screen has the same **header** along the top, fading from white on
+the left to the logo's green on the right: the Upwork Blaster wordmark
 (a link back to Home), a link to each of the six main screens with the open
-one marked, the **Switch to Demo Mode** button and **Sign Out**. In Demo
+one in bold and underlined, the **Switch to Demo Mode** button and **Sign Out**. In Demo
 mode a yellow banner sits above the header on every screen, saying the data
 is made up; the switch back, **Switch Back to Manual Mode**, and **Reload Demo
 Data** are in the banner. Under the header is

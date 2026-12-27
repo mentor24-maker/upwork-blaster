@@ -1,0 +1,19 @@
+## 2026-12-27 — Add the wordmark to the website header
+
+The Upwork Blaster wordmark (the green "up" logo and the name) now sits at the
+top left of the header on every signed-in screen, in place of the plain text
+name. Clicking it still opens Home, and a screen reader still hears "Upwork
+Blaster".
+
+The header's background now fades from white on the left to the logo's green
+on the right. The page below the header is unchanged. Because grey and blue
+menu words get hard to read as the green deepens, the menu links are now
+black, and the open section is shown in bold with a black underline instead of
+blue. Sign Out and the mode switch stay white buttons, and the keyboard focus
+outline has a white and blue double ring so it shows on both ends of the fade.
+
+Only a small copy of your picture is in the repository (`app/wordmark.png`):
+the empty margins are cropped off and it is twice the size it shows at, so it
+stays sharp, with the see-through background kept. The logo's green is now a
+named value, `--ub-brand-green`. A new test checks the wordmark, its text
+alternative, the fade and the black links.
