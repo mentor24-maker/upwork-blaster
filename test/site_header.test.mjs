@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(repo, ...p), 'utf8');
@@ -16,14 +15,15 @@ test('the header shows the wordmark picture inside the link to Home', () => {
   assert.doesNotMatch(header, /<a className="brand" href="\/">\s*Upwork Blaster\s*<\/a>/, 'the plain text name is gone');
 });
 
-test('the small wordmark copy keeps its see-through background and is sharp at 36 pixels', async () => {
-  const meta = await sharp(join(repo, 'app', 'wordmark.png')).metadata();
-  assert.equal(meta.format, 'png');
-  assert.equal(meta.hasAlpha, true);
-  assert.ok(meta.height >= 72, 'at least twice the 36 pixel display height');
-  assert.ok(Math.abs(meta.width / meta.height - 1943 / 292) < 0.02, 'cropped to the drawing, not stretched');
-  const { data } = await sharp(join(repo, 'app', 'wordmark.png')).raw().toBuffer({ resolveWithObject: true });
-  assert.equal(data[3], 0, 'the corner is see-through');
+test('the wordmark copy is a see-through PNG shaped 800 to 125 and sharp at 36 pixels', () => {
+  const png = readFileSync(join(repo, 'app', 'wordmark.png'));
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'a PNG file');
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  assert.equal(png[25], 6, 'colour type 6: red, green, blue and see-through');
+  assert.ok(height >= 72, 'at least twice the 36 pixel display height');
+  assert.ok(Math.abs(width / height - 800 / 125) < 0.02, 'not stretched');
+  assert.match(header, /width=\{230\} height=\{36\}/, 'shown 36 tall, 230 wide');
 });
 
 test('the logo green is a named value in Upwork Blaster\'s own section', () => {

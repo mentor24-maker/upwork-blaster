@@ -12,8 +12,8 @@ black, and the open section is shown in bold with a black underline instead of
 blue. Sign Out and the mode switch stay white buttons, and the keyboard focus
 outline has a white and blue double ring so it shows on both ends of the fade.
 
-Only a small copy of your picture is in the repository (`app/wordmark.png`):
-the empty margins are cropped off and it is twice the size it shows at, so it
-stays sharp, with the see-through background kept. The logo's green is now a
-named value, `--ub-brand-green`. A new test checks the wordmark, its text
-alternative, the fade and the black links.
+Only the wordmark picture you attached at 800 by 125 is in the repository
+(`app/wordmark.png`), kept as it is with its see-through background: it shows
+36 pixels tall, about 230 wide, and is more than twice that size, so it stays
+sharp. The logo's green is now a named value, `--ub-brand-green`. A new test
+checks the wordmark, its text alternative, the fade and the black links.

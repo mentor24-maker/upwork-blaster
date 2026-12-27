@@ -14,7 +14,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="site-header">
       <a className="brand" href="/">
-        <img src={wordmark.src} width={wordmark.width / 2} height={wordmark.height / 2} alt="Upwork Blaster" />
+        <img src={wordmark.src} width={230} height={36} alt="Upwork Blaster" />
       </a>
       <nav className="site-nav" aria-label="Main">
         {NAV_LINKS.map((l) => (
