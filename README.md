@@ -31,6 +31,25 @@ list; `test/server_watch.test.mjs` fails when an import is missing from it.
 The relay's log (`~/loop-logs/upwork-blaster-relay.log`) says
 `server restarted for <old>..<new>`, or `SERVER RESTART ...` when it failed.
 
+`npm run verify` also builds the app, so a merge that cannot be built fails
+its check instead of taking the running app down (a restart stops the old app
+before the new build starts).
+
+**One-time step after this setting merges, and after any later change to
+`server` in `spirality.project.json`:** the build, intake and review lanes read
+that setting once, when they start, so lanes that were already running do not
+see it and would skip the restart without a word. A working session (not Dane)
+restarts them, when no lane is in the middle of a pass, because it stops a
+running pass:
+
+```
+launchctl kickstart -k gui/$(id -u)/com.upwork-blaster.loop-build
+launchctl kickstart -k gui/$(id -u)/com.upwork-blaster.loop-intake
+launchctl kickstart -k gui/$(id -u)/com.upwork-blaster.loop-review
+```
+
+The relay starts fresh each time and needs nothing.
+
 To work on it: `npm run dev` (live reload, on port 4281 so it never collides with the service), and
 `npm run verify` for the type check and every test.
 

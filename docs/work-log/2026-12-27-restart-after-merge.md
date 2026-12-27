@@ -14,5 +14,12 @@ change needs a restart.
 - The lanes wait 20 seconds for the app to answer again. The builds logged
   from Dec 25 to Dec 27 took 3 to 10 seconds. A build that outgrows the wait
   logs `SERVER RESTART DID NOT COME BACK` even if the app then comes up.
-- A build that fails leaves the app down, and launchd keeps trying. That was
-  already so for a restart by hand.
+- A restart stops the old app before the new build starts, so a merge that
+  cannot be built would leave the app down. The review found the old check
+  never built the app, so `npm run verify` now runs `next build` too (about 15
+  seconds), and such a merge fails its check before it can merge.
+- The build, intake and review lanes read the `server` setting once, when they
+  start. Lanes already running (since Dec 24) keep an empty setting and would
+  skip the restart silently, and the build lane pulled 3 of the last 9 merges.
+  The README gives the three `launchctl kickstart` commands to run once after
+  this merges, when no lane is mid-pass.

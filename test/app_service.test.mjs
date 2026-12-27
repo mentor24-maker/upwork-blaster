@@ -39,9 +39,9 @@ test("its log goes in the project's log folder", () => {
   assert.equal(valueOf('StandardErrorPath'), log);
 });
 
-test('verify runs the type check before the tests', () => {
+test('verify runs the type check and the build before the tests', () => {
   const pkg = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8'));
-  assert.match(pkg.scripts.verify, /^npm run typecheck && node --test$/);
+  assert.match(pkg.scripts.verify, /^npm run typecheck && npm run build && node --test$/);
   assert.match(pkg.scripts.typecheck, /tsc --noEmit/);
 });
 
