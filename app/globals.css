@@ -124,6 +124,7 @@
   --ub-error-bg: #fdecec;
   --ub-info-bg: #e8f0fb;
   --ub-demo-bg: #ffd400;
+  --ub-brand-green: #087603;
 }
 
 /* The page (Alphire UX 2.5). */
@@ -191,13 +192,18 @@ a {
   gap: var(--space-3) var(--space-5);
   padding: var(--space-4) var(--space-7);
   border-bottom: 1px solid var(--border-light);
+  background: linear-gradient(to right, var(--bg-page), var(--ub-brand-green));
 }
 
 .site-header .brand {
-  font-weight: 800;
-  font-size: var(--text-lg);
-  color: var(--ink-primary);
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-header .brand img {
+  display: block;
+  height: 36px;
+  width: auto;
 }
 
 .site-nav {
@@ -208,20 +214,30 @@ a {
 }
 
 .site-nav a {
-  color: var(--ink-secondary);
+  color: var(--ink-primary);
   text-decoration: none;
   padding: var(--space-1) 0;
   border-bottom: 2px solid transparent;
 }
 
 .site-nav a:hover {
-  color: var(--ink-primary);
+  text-decoration: underline;
 }
 
 .site-nav a[aria-current] {
-  color: var(--tab-selected);
   font-weight: 700;
-  border-bottom-color: var(--tab-selected);
+  border-bottom-color: var(--ink-primary);
+}
+
+/* The focus ring is blue; on the green end of the fade a white one shows (Alphire UX 2.4). */
+.site-header :focus-visible {
+  outline-color: var(--bg-page);
+  box-shadow: 0 0 0 4px var(--focus-ring-color);
+}
+
+/* The white and grey buttons carry their own blue outline, drawn later; match the ring above. */
+.site-header .btn:focus-visible {
+  outline-color: var(--bg-page);
 }
 
 .site-actions {
