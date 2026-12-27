@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "verify": "npm run typecheck && node --test",
+    "verify": "npm run typecheck && npm run build && node --test",
     "typecheck": "next typegen && tsc --noEmit",
     "dev": "npm run db:migrate && next dev -p 4281",
     "build": "next build",
