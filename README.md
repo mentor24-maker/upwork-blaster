@@ -24,6 +24,13 @@ the checkout has moved since its last build, so
 `launchctl kickstart -k gui/$(id -u)/com.upwork-blaster.app` puts the latest
 merged work live. Its log is `~/loop-logs/upwork-blaster-app.log`.
 
+After a merge nobody has to run that: Spirality's lanes restart the app when
+their pull changes a path listed under `server.watch` in
+`spirality.project.json`. A new folder or file the app loads belongs in that
+list; `test/server_watch.test.mjs` fails when an import is missing from it.
+The relay's log (`~/loop-logs/upwork-blaster-relay.log`) says
+`server restarted for <old>..<new>`, or `SERVER RESTART ...` when it failed.
+
 To work on it: `npm run dev` (live reload, on port 4281 so it never collides with the service), and
 `npm run verify` for the type check and every test.
 

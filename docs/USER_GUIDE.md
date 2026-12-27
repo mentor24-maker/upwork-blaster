@@ -51,9 +51,10 @@ know whether it is healthy; a good answer includes the line
 launchctl kickstart -k gui/$(id -u)/com.upwork-blaster.app
 ```
 
-A restart also picks up the newest finished work: when the project folder
-has moved on since the app was last built, it rebuilds itself before it
-starts, so the first page load after a restart can take a minute.
+**After a merge, it restarts itself.** Once merged work reaches the Mini and
+changes the app, the app rebuilds and restarts within a few minutes. It is
+unreachable for a few seconds while it does; reload the page to see the
+change. A change to the documents alone restarts nothing.
 
 ### The three secrets it needs
 
