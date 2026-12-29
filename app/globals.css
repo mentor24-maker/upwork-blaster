@@ -719,6 +719,12 @@ input[type="checkbox"] {
   margin: 0;
 }
 
+/* A dividing line: the browser's own hr is a pale inset grey (2.7). */
+hr {
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+}
+
 .fieldset-narrow {
   border: 1px solid var(--border-strong);
   max-width: 40rem;

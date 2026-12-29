@@ -545,6 +545,13 @@ test('a fieldset has its border set, or the browser draws its own pale groove (2
   assert.match(rule[0], /border:\s*1px solid var\(--border-strong\)/, '.fieldset-narrow must set a 1px --border-strong border');
 });
 
+test('an hr has its own dark line, or the browser draws a pale inset one (2.7)', () => {
+  const rule = /(?:^|\n)hr\s*\{[^}]*\}/.exec(globals);
+  assert.ok(rule, 'an hr rule is missing from app/globals.css');
+  assert.match(rule[0], /border:\s*0/, 'hr must clear the browser border');
+  assert.match(rule[0], /border-top:\s*1px solid var\(--border-strong\)/, 'hr must set a 1px --border-strong top line');
+});
+
 test('a hovered tile keeps a visible outline: its colour differs from the resting border', () => {
   const rule = /\.tile:hover\s*\{[^}]*\}/.exec(globals);
   assert.ok(rule, '.tile:hover is missing');
