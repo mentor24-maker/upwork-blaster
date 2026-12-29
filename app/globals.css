@@ -393,7 +393,7 @@ h3 {
 
 .tile:hover {
   background: var(--bg-hover);
-  border-color: var(--ink-secondary);
+  border-color: var(--ink-primary);
 }
 
 .tile-name {
@@ -720,6 +720,7 @@ input[type="checkbox"] {
 }
 
 .fieldset-narrow {
+  border: 1px solid var(--border-strong);
   max-width: 40rem;
   margin-bottom: var(--space-5);
 }

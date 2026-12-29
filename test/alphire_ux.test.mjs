@@ -538,3 +538,15 @@ test('--border-strong holds 4.5 to 1 against every background it sits on, and --
     assert.equal(tokens[name], 'var(--border-strong)', `${name} must be the shared dark border`);
   }
 });
+
+test('a fieldset has its border set, or the browser draws its own pale groove (2.7)', () => {
+  const rule = /\.fieldset-narrow\s*\{[^}]*\}/.exec(globals);
+  assert.ok(rule, '.fieldset-narrow is missing from app/globals.css');
+  assert.match(rule[0], /border:\s*1px solid var\(--border-strong\)/, '.fieldset-narrow must set a 1px --border-strong border');
+});
+
+test('a hovered tile keeps a visible outline: its colour differs from the resting border', () => {
+  const rule = /\.tile:hover\s*\{[^}]*\}/.exec(globals);
+  assert.ok(rule, '.tile:hover is missing');
+  assert.match(rule[0], /border-color:\s*var\(--ink-primary\)/);
+});
