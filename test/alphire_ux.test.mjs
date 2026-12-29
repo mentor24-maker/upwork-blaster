@@ -26,8 +26,8 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 export const COPIED_FROM = {
   repository: 'mentor24-maker/alphire-ux',
   file: 'css/tokens.css',
-  commit: 'd03515eb1773cc85c1942c10d14fb812ac00572a',
-  sha256: 'ba03af6dc9ce4d5cd0ac2169c71eabcc2b1a55e44ed0b6a65418ca13b056be3b',
+  commit: '645b647abfc026788b9220ad39cb2d42da56ae8b',
+  sha256: 'c92e1ec1915e8bd6d96994c9f0f66b1e187e833da0b1370f54c087bb0ccc6a9c',
 };
 const OWN_MARKER = "\n/* ==== Upwork Blaster's own values and styles";
 
@@ -420,7 +420,7 @@ test('a text box or number box is one of the three sizes, and none is as wide as
 
 test('one box style: the border, corners, padding and fill of Alphire UX 6.5', () => {
   const rule = withoutComments(own).match(/textarea\s*\{([^}]*)\}/)[1];
-  assert.match(rule, /border:\s*1px solid var\(--border-light\)/);
+  assert.match(rule, /border:\s*1px solid var\(--border-strong\)/);
   assert.match(rule, /border-radius:\s*var\(--radius-input\)/);
   assert.match(rule, /padding:\s*var\(--field-pad-y\) var\(--field-pad-x\)/);
   assert.match(rule, /background:\s*var\(--bg-input\)/);
@@ -510,4 +510,50 @@ test('an open edit form does not widen the table behind it, and fits a narrow sc
   assert.ok(rule, 'no rule for the open form');
   assert.match(rule[1], /contain:\s*inline-size/);
   assert.match(rule[1], /max-width:\s*calc\(100vw/);
+});
+
+// Alphire UX 2.7: a border or dividing line holds 4.5 to 1 against every
+// background it sits on, and --border-light (the pale grey) is gone.
+const luminance = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('--border-strong holds 4.5 to 1 against every background it sits on, and --border-light is gone (2.7)', () => {
+  const tokens = declared(copied);
+  assert.ok(!('--border-light' in tokens), '--border-light came back in the copied values');
+  assert.ok(!/--border-light/.test(globals), '--border-light is used or defined in app/globals.css: it would draw no border');
+  const border = tokens['--border-strong'];
+  assert.match(border, /^#[0-9a-f]{6}$/i);
+  for (const bg of ['--bg-page', '--bg-surface', '--bg-input', '--bg-hover']) {
+    const ratio = contrast(border, tokens[bg]);
+    assert.ok(ratio >= 4.5, `--border-strong ${border} is only ${ratio.toFixed(2)} to 1 against ${bg} ${tokens[bg]}`);
+  }
+  for (const name of ['--btn-secondary-border', '--btn-secondary-disabled-border']) {
+    assert.equal(tokens[name], 'var(--border-strong)', `${name} must be the shared dark border`);
+  }
+});
+
+test('a fieldset has its border set, or the browser draws its own pale groove (2.7)', () => {
+  const rule = /\.fieldset-narrow\s*\{[^}]*\}/.exec(globals);
+  assert.ok(rule, '.fieldset-narrow is missing from app/globals.css');
+  assert.match(rule[0], /border:\s*1px solid var\(--border-strong\)/, '.fieldset-narrow must set a 1px --border-strong border');
+});
+
+test('an hr has its own dark line, or the browser draws a pale inset one (2.7)', () => {
+  const rule = /(?:^|\n)hr\s*\{[^}]*\}/.exec(globals);
+  assert.ok(rule, 'an hr rule is missing from app/globals.css');
+  assert.match(rule[0], /border:\s*0/, 'hr must clear the browser border');
+  assert.match(rule[0], /border-top:\s*1px solid var\(--border-strong\)/, 'hr must set a 1px --border-strong top line');
+});
+
+test('a hovered tile keeps a visible outline: its colour differs from the resting border', () => {
+  const rule = /\.tile:hover\s*\{[^}]*\}/.exec(globals);
+  assert.ok(rule, '.tile:hover is missing');
+  assert.match(rule[0], /border-color:\s*var\(--ink-primary\)/);
 });
