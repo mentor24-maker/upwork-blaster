@@ -6,14 +6,19 @@
  * what it is for, and `npm run verify` fails when the two disagree
  * (test/tokens.test.mjs). Change both in the same pull request.
  *
+ * The values are in two groups (RULEBOOK section 0), each opened by a GROUP
+ * comment. Shared: the same in every app. Look: Alphire's own; an app with its
+ * own brand sets these same names to values of its own. A value belongs to
+ * exactly one group, the one the rulebook's Group column gives it.
+ *
  * Only :root lives in this file: no rule for any element. An app adds its own
  * tokens after these, in a group of its own, for parts of its screens that no
- * Alphire token covers (RULEBOOK 2.6).
+ * token here covers (RULEBOOK 2.6).
  */
 :root {
-  /* Type (RULEBOOK section 2, Type). */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, Menlo, monospace;
+  /* GROUP: shared. Sizes and spacing, the same in every app. */
+
+  /* Text sizes and line heights (RULEBOOK section 2, Type). */
   --text-xs: 0.75rem;
   --text-sm: 0.82rem;
   --text-base: 0.9rem;
@@ -29,6 +34,40 @@
   --leading-tight: 1.25;
   --leading-normal: 1.5;
 
+  /* Space (RULEBOOK section 2, Space and Corners). */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* Control sizes (RULEBOOK section 2, Control Sizes). */
+  --btn-height: 32px;
+  --btn-height-sm: 24px;
+  --btn-pad-x: 0.875rem;
+  --btn-pad-x-sm: 0.625rem;
+  --icon-btn-size: var(--btn-height);
+  --icon-btn-size-sm: var(--btn-height-sm);
+  --field-w-number: calc(6ch + 2rem);
+  --field-w-short: calc(24ch + 2rem);
+  --field-w-long: calc(48ch + 2rem);
+  --field-pad-y: calc(0.55rem - 2px);
+  --field-pad-x: 0.75rem;
+  --field-label-min: 140px;
+  --field-label-max: 16rem;
+  --table-head-pad-y: calc(0.65rem - 2px);
+  --table-row-pad-y: 0.5rem;
+  --table-cell-pad-x: 0.85rem;
+
+  /* GROUP: look. Colours, fonts and corners: Alphire's, or an app's own under the same names. */
+
+  /* Fonts (RULEBOOK section 2, Type). */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
   /* Ink, borders, backgrounds (RULEBOOK section 2, Ink, Borders and Backgrounds). */
   --ink-primary: #000000;
   --ink-secondary: #475569;
@@ -36,8 +75,7 @@
   --ink-warning: #b45309;
   --ink-error: var(--btn-danger-flat);
   --link-ink: #0066cc;
-  --border-light: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border-strong: #475569;
   --border-black: #000000;
   --bg-page: #ffffff;
   --bg-surface: #ffffff;
@@ -70,9 +108,9 @@
   --btn-secondary-ink: var(--ink-primary);
   --btn-secondary-border: var(--border-strong);
   --btn-secondary-hover-bg: var(--bg-hover);
-  --btn-secondary-hover-border: var(--ink-secondary);
+  --btn-secondary-hover-border: var(--ink-primary);
   --btn-secondary-disabled-ink: #94a3b8;
-  --btn-secondary-disabled-border: var(--border-light);
+  --btn-secondary-disabled-border: var(--border-strong);
 
   /* Messages and tables (RULEBOOK section 2, Messages and Tables). */
   --message-success: #2f855a;
@@ -83,38 +121,12 @@
   --table-filter-bg: #b8e0ff;
   --table-filter-ink: #0b3d7a;
 
-  /* Space and corners (RULEBOOK section 2, Space and Corners). */
-  --space-1: 4px;
-  --space-2: 6px;
-  --space-3: 8px;
-  --space-4: 12px;
-  --space-5: 16px;
-  --space-6: 24px;
-  --space-7: 32px;
-  --space-8: 48px;
+  /* Corners (RULEBOOK section 2, Space and Corners). */
   --radius-sm: 4px;
   --radius-input: 8px;
   --radius-btn: 10px;
   --radius-container: 20px;
   --radius-pill: 999px;
-
-  /* Control sizes (RULEBOOK section 2, Control Sizes). */
-  --btn-height: 32px;
-  --btn-height-sm: 24px;
-  --btn-pad-x: 0.875rem;
-  --btn-pad-x-sm: 0.625rem;
-  --icon-btn-size: var(--btn-height);
-  --icon-btn-size-sm: var(--btn-height-sm);
-  --field-w-number: calc(6ch + 2rem);
-  --field-w-short: calc(24ch + 2rem);
-  --field-w-long: calc(48ch + 2rem);
-  --field-pad-y: calc(0.55rem - 2px);
-  --field-pad-x: 0.75rem;
-  --field-label-min: 140px;
-  --field-label-max: 16rem;
-  --table-head-pad-y: calc(0.65rem - 2px);
-  --table-row-pad-y: 0.5rem;
-  --table-cell-pad-x: 0.85rem;
 }
 
 /* ==== Upwork Blaster's own values and styles: everything above this line is alphire-ux's css/tokens.css, never edited here (Alphire UX 2.2; docs/ALPHIRE_UX.md) ==== */
@@ -191,7 +203,7 @@ a {
   align-items: center;
   gap: var(--space-3) var(--space-5);
   padding: var(--space-4) var(--space-7);
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-strong);
   background: linear-gradient(to right, var(--bg-page), var(--ub-brand-green));
 }
 
@@ -609,7 +621,7 @@ textarea {
   box-sizing: border-box;
   max-width: 100%;
   padding: var(--field-pad-y) var(--field-pad-x);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
   background: var(--bg-input);
   color: var(--ink-primary);
@@ -942,7 +954,7 @@ main [id] {
   max-width: 100%;
   max-height: max(20rem, calc(100vh - 10rem));
   overflow: auto;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
 }
 
@@ -958,7 +970,7 @@ main [id] {
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 /* A long word wraps inside its cell, and the wrap scrolls if even that is not enough: the page never does (Alphire UX 8.4, 10.3). */
@@ -1063,7 +1075,7 @@ main [id] {
   width: var(--icon-btn-size-sm);
   height: var(--icon-btn-size-sm);
   padding: 0;
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg-input);
   color: var(--ink-primary);

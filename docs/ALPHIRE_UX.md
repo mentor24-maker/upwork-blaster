@@ -57,7 +57,7 @@ holds the commit the copy was taken from and the fingerprint instead.
 4. Run `npm run verify`, then open the screens.
 
 A value that is wrong for every app is changed in alphire-ux first, then
-copied here. The copy now in use is alphire-ux `d03515eb`.
+copied here. The copy now in use is alphire-ux `645b647`.
 
 ## Where Upwork Blaster stands
 
@@ -71,6 +71,7 @@ in the table that follows this one.
 | 1.1, 1.3 Title Case | Met for what a screen writes out: buttons, headings, `<summary>`, legends, column headings, field labels, the names of the Copy buttons. Checked by `test/alphire_ux.test.mjs`. Exception (1.4): the five ranking-weight labels in `lib/preferences.ts` are sentences the scoring also writes into its reasons, so the Preferences form shows them as they are |
 | 2.1 to 2.3 No typed-in colour; a new colour gets a name | Met. The colours no Alphire value covers are `--ub-error-bg`, `--ub-info-bg` and `--ub-demo-bg` |
 | 2.4 Readable text | Met for the pairs the screens use; the pairs the rulebook leaves open (12.29) are not widened |
+| 2.7 Dark borders | Met: every border and dividing line is `--border-strong`, `#475569` (UB-47) |
 | 2.5 The system font, black on white | Met: `body` sets both |
 | 4.1 to 4.3 One title row; plain title; trail only where pages nest; one line under it | Met on every screen. The trails: Saved Jobs › New Job; Inbox › Proposal; Inbox › Proposal › Final Review and Version History. Longer explanations sit below the title row as ordinary text; none was dropped |
 | 4.4 Three heading levels | Met: `h2` is a section, `h3` a sub-section, `.card-title` a card or column |
@@ -109,6 +110,7 @@ UB-41 walked every screen in a real browser at 1440 and 1024 pixels wide (sign-i
 | 2.4 | Met | The header's menu links are black on a white-to-green fade (`--ub-brand-green`, UB-45); black holds 4.5 to 1 until about 85% of the way across, and the links sit well left of that. Every other pair is a shared one. Looked at in the browser walk (UB-41); no test measures contrast here |
 | 2.5 | Met | `body` sets the system font, black on white. Looked at in the browser walk |
 | 2.6 | Met | Own values are `--ub-…`; `test/alphire_ux.test.mjs` fails if one redefines a shared value |
+| 2.7 | Met | Borders and dividing lines are `--border-strong` (`#475569`, UB-47), 4.5 to 1 or better against white, the input fill and the hover fill; `--border-light` is gone and no rule uses it. `test/alphire_ux.test.mjs` measures the ratio and fails if `--border-light` returns |
 | 3.1 | Met | Every button is `btn` plus at most one kind, `test/alphire_ux.test.mjs` |
 | 3.2 | Met | Green, red and white buttons are named in `test/alphire_ux.test.mjs` |
 | 3.3 | Met | `.btn` and `.btn-sm` heights, `test/alphire_ux.test.mjs`. No screen uses `btn-sm` outside the strip’s × |
